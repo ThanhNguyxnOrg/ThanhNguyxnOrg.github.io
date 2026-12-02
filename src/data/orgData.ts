@@ -107,7 +107,7 @@ export const ORG_PRINCIPLES: PrincipleItem[] = [
 ];
 
 export const ORG_PROJECTS: OrgProject[] = [
-{
+  {
     name: 'MobiTether',
     slug: 'mobitether',
     repoUrl: 'https://github.com/ThanhNguyxnOrg/MobiTether',
@@ -120,13 +120,13 @@ export const ORG_PROJECTS: OrgProject[] = [
     stars: 0,
     forks: 0,
     openIssues: 1,
-    pushedAt: '2026-12-02T15:00:00Z',
+    pushedAt: '2026-12-02T15:05:42Z',
     createdAt: '2026-12-02T13:38:23Z',
     defaultBranch: 'main',
     hasPages: false,
     demoUrl: null,
     homepage: null,
-    topics: ['android', 'ios', 'mobile-testing', 'debugging', 'byoi', 'mcp', 'rust', 'tauri'],
+    topics: [],
     accent: 'highlight',
     pattern: 'orbit',
     logo: '/logos/mobitether.svg',
