@@ -107,6 +107,33 @@ export const ORG_PRINCIPLES: PrincipleItem[] = [
 ];
 
 export const ORG_PROJECTS: OrgProject[] = [
+{
+    name: 'MobiTether',
+    slug: 'mobitether',
+    repoUrl: 'https://github.com/ThanhNguyxnOrg/MobiTether',
+    description: 'Local-first, BYOI cross-platform mobile app testing and debugging workbench for Android and iOS devices, with a user-owned remote Mac agent and MCP integration.',
+    blurb: 'A local-first mobile testing workbench for real Android and iOS devices, reproducible debugging, and remote Mac workflows.',
+    story: 'A Rust-powered orchestration workbench connecting user-owned devices and infrastructure instead of operating a hosted device farm.',
+    category: 'Developer Tools',
+    language: 'Rust',
+    license: null,
+    stars: 0,
+    forks: 0,
+    openIssues: 1,
+    pushedAt: '2026-12-02T15:00:00Z',
+    createdAt: '2026-12-02T13:38:23Z',
+    defaultBranch: 'main',
+    hasPages: false,
+    demoUrl: null,
+    homepage: null,
+    topics: ['android', 'ios', 'mobile-testing', 'debugging', 'byoi', 'mcp', 'rust', 'tauri'],
+    accent: 'highlight',
+    pattern: 'orbit',
+    logo: '/logos/mobitether.svg',
+    image: '/brand/mobitether-social-preview.svg',
+  },
+
+
   {
     name: 'PixelCraft',
     slug: 'pixelcraft',
