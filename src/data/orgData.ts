@@ -129,8 +129,8 @@ export const ORG_PROJECTS: OrgProject[] = [
     topics: [],
     accent: 'highlight',
     pattern: 'orbit',
-    logo: '/logos/mobitether.svg',
-    image: '/brand/mobitether-social-preview.svg',
+    logo: '/logos/mobitether.png',
+    image: '/brand/mobitether-theme.png',
   },
 
 
