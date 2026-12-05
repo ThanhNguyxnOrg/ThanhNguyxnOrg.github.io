@@ -108,6 +108,49 @@ export const ORG_PRINCIPLES: PrincipleItem[] = [
 
 export const ORG_PROJECTS: OrgProject[] = [
   {
+    name: 'cp-sync',
+    slug: 'cp-sync',
+    repoUrl: 'https://github.com/ThanhNguyxnOrg/cp-sync',
+    description:
+      'GitHub Action that syncs your competitive programming submissions from LeetCode, Codeforces, AtCoder and more into a repo, one commit per problem, dated at submission time.',
+    blurb:
+      'A Python GitHub Action and CLI for turning competitive-programming submissions into timestamp-faithful Git history.',
+    story:
+      'Each archived submission gets its own commit with both Git timestamps set to the original submission time. Late-discovered submissions are appended without rewriting existing history.',
+    category: 'Developer Tools',
+    language: 'Python',
+    license: 'MIT',
+    stars: 0,
+    forks: 0,
+    openIssues: 1,
+    pushedAt: '2026-12-05T04:18:02Z',
+    createdAt: '2026-12-05T02:59:05Z',
+    defaultBranch: 'main',
+    hasPages: false,
+    demoUrl: null,
+    homepage: 'https://github.com/marketplace/actions/competitive-programming-sync',
+    topics: [
+          "algorithms",
+          "atcoder",
+          "automation",
+          "codeforces",
+          "competitive-programming",
+          "cses",
+          "github-action",
+          "github-actions",
+          "hackerrank",
+          "leetcode",
+          "leetcode-sync",
+          "online-judge",
+          "sync",
+          "vnoj"
+    ],
+    accent: 'secondary',
+    pattern: 'orbit',
+    logo: '/assets/cp-sync/logo.png',
+    image: '/brand/cp-sync.png',
+  },
+  {
     name: 'MobiTether',
     slug: 'mobitether',
     repoUrl: 'https://github.com/ThanhNguyxnOrg/MobiTether',
