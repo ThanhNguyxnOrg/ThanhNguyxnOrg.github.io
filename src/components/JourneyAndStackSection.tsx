@@ -10,6 +10,7 @@ import {
 } from '../data/orgData';
 import { assessProjectScientifically, computeLanguageBreakdown } from '../utils/projectLogic';
 import { InteractiveCard3D, ProjectArtwork } from './InteractiveCard3D';
+import TechStackGrid from './TechStackGrid';
 import {
   DotMatrixBackdrop,
   PrincipleDiagram,
@@ -546,15 +547,8 @@ export default function JourneyAndStackSection({
                       </p>
                     </div>
 
-                    <div className="grid gap-6 border-t border-[#1E263B] pt-6 sm:grid-cols-2">
-                      {STACK_DOC.layers.map((layer, i) => (
-                        <div key={layer.name} className="flex flex-col gap-1.5">
-                          <p className="font-mono text-xs font-medium text-[#F59E0B]">
-                            0{i + 1}. {layer.name}
-                          </p>
-                          <p className="text-xs leading-relaxed text-[#C9CDE0]">{layer.detail}</p>
-                        </div>
-                      ))}
+                    <div className="border-t border-[#1E263B] pt-6">
+                      <TechStackGrid />
                     </div>
 
                     <blockquote className="border-t border-[#1E263B] pt-5 font-display text-sm font-semibold text-[#F4F5FA]">

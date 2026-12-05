@@ -1,3 +1,4 @@
+import TechStackGrid from './TechStackGrid';
 import { lazy, Suspense, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -417,17 +418,8 @@ export default function EcosystemBentoPage({
                         </p>
                       </div>
 
-                      <div className="grid gap-4 border-t border-[#1E263B] pt-4 sm:grid-cols-2">
-                        {STACK_DOC.layers.map((layer, idx) => (
-                          <div key={layer.name} className="flex flex-col gap-1">
-                            <p className="font-mono text-xs font-medium text-[#F59E0B]">
-                              0{idx + 1}. {layer.name}
-                            </p>
-                            <p className="text-xs leading-relaxed text-[#C9CDE0]">
-                              {layer.detail}
-                            </p>
-                          </div>
-                        ))}
+                      <div className="border-t border-[#1E263B] pt-4">
+                        <TechStackGrid />
                       </div>
 
                       <blockquote className="border-t border-[#1E263B] pt-4 font-display text-sm font-semibold text-[#F4F5FA]">
