@@ -12,7 +12,7 @@ export default function TechStackGrid() {
             {group.items.map((item) => {
               const label = `${item.name} · ${item.repos.length} ${item.repos.length === 1 ? 'repo' : 'repos'}`;
               return (
-                <li key={item.id}>
+                <li key={item.id} className="group relative">
                   <a
                     href={item.docsUrl}
                     target="_blank"
@@ -31,6 +31,12 @@ export default function TechStackGrid() {
                       style={item.filter ? { filter: item.filter } : undefined}
                     />
                   </a>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded-md border border-[#1E263B] bg-[#07090F] px-2 py-1 font-mono text-[11px] text-[#F4F5FA] opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
+                  >
+                    {label}
+                  </span>
                 </li>
               );
             })}
