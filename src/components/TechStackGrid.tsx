@@ -21,7 +21,15 @@ export default function TechStackGrid() {
                     aria-label={label}
                     className="flex size-12 items-center justify-center rounded-xl border border-[#1E263B] bg-[#0E1320] transition-colors hover:border-[#F59E0B]"
                   >
-                    <img src={item.svg} alt="" width={30} height={30} loading="lazy" decoding="async" />
+                    <img
+                      src={item.svg}
+                      alt=""
+                      width={30}
+                      height={30}
+                      loading="lazy"
+                      decoding="async"
+                      style={item.filter ? { filter: item.filter } : undefined}
+                    />
                   </a>
                 </li>
               );

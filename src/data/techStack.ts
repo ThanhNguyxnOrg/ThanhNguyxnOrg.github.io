@@ -6,6 +6,8 @@ export interface TechStackItem {
   svg: string;
   docsUrl: string;
   repos: string[];
+  /** CSS filter that keeps a dim or dark logo readable on the dark tiles. */
+  filter?: string | null;
 }
 
 export interface TechStackGroup {
