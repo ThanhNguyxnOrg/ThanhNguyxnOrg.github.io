@@ -1231,26 +1231,7 @@ export const MIGRATION_DOC = {
 
 export const STACK_DOC = {
   title: 'The Stack, Live',
-  origin: 'ThanhNguyxnOrg/.github docs/stack.md',
-  lead: 'The stack reflects what the organization actually ships. Language counts update automatically from the repository index.',
-  layers: [
-    {
-      name: 'Core Languages',
-      detail:
-        'TypeScript and JavaScript carry most repositories. Python powers research and platform work. Go and Rust power systems tooling. C++23 & NASM power offline DSP. PowerShell powers Windows-first utilities.',
-    },
-    {
-      name: 'Frontend & Spatial',
-      detail: 'React 19, Three.js / WebGL, Astro 7, Vue (Nuxt), and Svelte depending on the project. Tailwind CSS v4 for design tokens.',
-    },
-    {
-      name: 'Backend, Data & Infra',
-      detail: 'Node.js with Express, Django with Channels and Celery, PostgreSQL, Redis, Docker, and WinTun network relays.',
-    },
-    {
-      name: 'AI & Automation',
-      detail: 'Claude Code orchestration, Official Blender MCP servers, agent skills, Gemini APIs, real-time speech pipelines, GitHub Actions.',
-    },
-  ],
+  origin: 'ThanhNguyxnOrg/.github · auto-synced',
+  lead: "Detected automatically from every repository's languages and topics, with animated logos from Tech Stack Studio.",
   mindset: 'Fewer trends, deeper understanding. The stack evolves with the work, and this portal follows it.',
 };

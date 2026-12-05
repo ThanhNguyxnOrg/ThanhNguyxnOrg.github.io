@@ -7,7 +7,8 @@
  * 3. Scans /public/brand/ and /public/logos/ with fuzzy matching (supports .png, .svg, .webp, .jpg, .jpeg, .avif,
  *    uppercase/lowercase, hyphens/underscores, and optional suffixes like -theme, -cover, -banner, -logo, -icon)
  * 4. Fetches 30-day downloads & latest versions from the npm Registry
- * 5. Writes the verified, deduplicated snapshot to src/data/liveSnapshot.json
+ * 5. Fetches the auto-detected tech stack (Tech Stack Studio logos) published by ThanhNguyxnOrg/.github
+ * 6. Writes the verified, deduplicated snapshot to src/data/liveSnapshot.json
  */
 
 import fs from 'node:fs/promises';
@@ -21,6 +22,7 @@ const BRAND_DIR = path.join(ROOT_DIR, 'public', 'brand');
 const LOGOS_DIR = path.join(ROOT_DIR, 'public', 'logos');
 
 const ORG_NAME = 'ThanhNguyxnOrg';
+const TECHSTACK_URL = `https://raw.githubusercontent.com/${ORG_NAME}/.github/main/profile/assets/techstack.json`;
 const NPM_PACKAGES = ['archpulse', 'production-backend-kit'];
 const IMAGE_EXTS = ['.png', '.svg', '.webp', '.jpg', '.jpeg', '.avif'];
 const OPTIONAL_SUFFIXES = [
@@ -254,6 +256,21 @@ async function run() {
     }
   }
 
+  // The tech stack is detected by ThanhNguyxnOrg/.github scripts/sync-org.py from every repository's
+  // languages and topics, with animated logos from Tech Stack Studio.
+  let techstack = existingSnapshot?.techstack ?? [];
+  try {
+    const stackData = await fetchJson(TECHSTACK_URL);
+    if (Array.isArray(stackData?.groups) && stackData.groups.length > 0) {
+      techstack = stackData.groups;
+      console.log(
+        `[Zero-Touch Sync] Synced tech stack: ${techstack.reduce((n, g) => n + g.items.length, 0)} technologies.`,
+      );
+    }
+  } catch (err) {
+    console.warn(`[Zero-Touch Sync] Tech stack warning (${err.message}), keeping existing stack.`);
+  }
+
   const totalStars = repos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
   const totalForks = repos.reduce((sum, r) => sum + (r.forks_count || 0), 0);
   const totalDemos = repos.filter((r) =>
@@ -277,6 +294,7 @@ async function run() {
       downloads30d: totalDownloads,
     },
     npmPackages: npmStats,
+    techstack,
     repos,
   };
 
