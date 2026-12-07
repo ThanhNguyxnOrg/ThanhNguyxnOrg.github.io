@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { useRef } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { ArrowUpRight, Compass, ExternalLink, Eye, GitFork, Star } from 'lucide-react';
 import type { OrgProject } from '../data/orgData';
 import { assessProjectScientifically } from '../utils/projectLogic';
@@ -23,6 +24,13 @@ export default function FeaturedSection({
   onOpenArchive,
 }: FeaturedSectionProps) {
   const prefersReducedMotion = useReducedMotion();
+  const leadCardRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: leadProgress } = useScroll({
+    target: leadCardRef,
+    offset: ['start end', 'center center'],
+  });
+  const leadArtScale = useTransform(leadProgress, [0, 1], [1.06, 1]);
+
   const rankedFeatured = [...projects]
     .map((project) => ({ project, sci: assessProjectScientifically(project) }))
     .sort((a, b) => {
@@ -81,25 +89,31 @@ export default function FeaturedSection({
 
         {/* Lead Flagship Showcase Specimen */}
         <motion.div
+          ref={leadCardRef}
           initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: prefersReducedMotion ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.45, ease: [0.23, 1, 0.32, 1] }}
           className="mt-6"
         >
           <InteractiveCard3D maxTilt={3.5}>
             <SpotlightSurface className="rounded-xl">
             <article className="surface-hairline cell-top-beam grid overflow-hidden rounded-xl border border-hairline-strong/85 lg:grid-cols-12 lg:items-stretch">
-              <div className="media-inset-ring relative aspect-[2/1] border-b border-hairline lg:col-span-7 lg:aspect-auto lg:min-h-[360px] lg:border-b-0 lg:border-r">
-                <ProjectArtwork
-                  title={lead.name}
-                  image={lead.image}
-                  logo={lead.logo}
-                  logoBare={lead.logoBare}
-                  pattern={lead.pattern}
-                  accent={lead.accent}
-                  className="h-full w-full"
-                />
+              <div className="media-inset-ring relative aspect-[2/1] overflow-hidden border-b border-hairline lg:col-span-7 lg:aspect-auto lg:min-h-[360px] lg:border-b-0 lg:border-r">
+                <motion.div
+                  style={prefersReducedMotion ? undefined : { scale: leadArtScale }}
+                  className="h-full w-full will-change-transform"
+                >
+                  <ProjectArtwork
+                    title={lead.name}
+                    image={lead.image}
+                    logo={lead.logo}
+                    logoBare={lead.logoBare}
+                    pattern={lead.pattern}
+                    accent={lead.accent}
+                    className="h-full w-full"
+                  />
+                </motion.div>
               </div>
 
               <div className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:col-span-5">

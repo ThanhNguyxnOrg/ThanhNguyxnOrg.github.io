@@ -4,7 +4,7 @@
  */
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { MotionConfig, motion, useReducedMotion } from 'motion/react';
+import { LayoutGroup, MotionConfig, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -44,6 +44,14 @@ import {
   SectionSeam,
   SpotlightSurface,
 } from './components/ArchitecturalDecor';
+import {
+  CountUpNumber,
+  KineticHeadline,
+  MagneticButton,
+  MagneticLink,
+  ScrollCraftPeakChapter,
+  ScrollProgressBar,
+} from './components/ScrollCraftMotion';
 
 const LANG_SHORT_MAP: Record<string, string> = {
   TypeScript: 'TS',
@@ -69,17 +77,6 @@ function formatTopLanguageCodes(
 }
 
 const OrbitalScene3D = lazy(() => import('./components/OrbitalScene3D'));
-
-const MARQUEE_ITEMS = [
-  'TypeScript & React 19',
-  'Three.js GLSL Shaders & Spatial WebGL',
-  'Claude Code & Blender MCP',
-  'Rust & Tauri Systems',
-  'C++23 & NASM SSE2 DSP',
-  'Go WinTun Network Relays',
-  'Python & Django Channels',
-  'Zero-Touch GitHub & npm Auto-Sync (.yml)',
-];
 
 function OrbitalViewportFallback() {
   return (
@@ -116,38 +113,16 @@ export default function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
   const [copiedOrgUrl, setCopiedOrgUrl] = useState<boolean>(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState<boolean>(false);
-  const progressBarRef = useRef<HTMLDivElement>(null);
+  const heroSectionRef = useRef<HTMLElement>(null);
 
-  // Zero-re-render rAF reading progress hairline along header bottom border
-  useEffect(() => {
-    let rafId = 0;
-    const updateProgress = () => {
-      rafId = 0;
-      const el = progressBarRef.current;
-      if (!el) return;
-      const doc = document.documentElement;
-      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-      const ratio = doc.scrollHeight <= window.innerHeight + 2
-        ? 0
-        : Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      el.style.transform = `scaleX(${ratio.toFixed(4)})`;
-    };
-
-    const onScroll = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(updateProgress);
-      }
-    };
-
-    updateProgress();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, [activePage]);
+  // Hero multi-plane depth (scroll-craft hero-depth.md: copy stays 1x, 3D stage & backdrop drift subtly)
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroSectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroStageY = useTransform(heroScroll, [0, 1], [0, 32]);
+  const heroStageScale = useTransform(heroScroll, [0, 1], [1, 0.975]);
+  const heroBackdropY = useTransform(heroScroll, [0, 1], [0, -44]);
 
   // Cmd+K / Ctrl+K Command Palette Shortcut
   useEffect(() => {
@@ -290,6 +265,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen w-full overflow-x-clip bg-canvas text-ink">
+      <div aria-hidden="true" className="sc-grain" />
       <a href="#main-content" className="skip-to-main">
         Skip to main content
       </a>
@@ -306,7 +282,8 @@ export default function App() {
             ThanhNguyxnOrg
           </button>
 
-          {/* Zone 2: 5 concise single-line navigation links */}
+          {/* Zone 2: 5 concise single-line navigation links with shared-element spring rail */}
+          <LayoutGroup id="primary-nav">
           <nav
             aria-label="Primary Navigation"
             className="hidden items-center gap-3 text-xs font-medium text-ink-muted md:flex lg:gap-7 lg:text-sm"
@@ -315,25 +292,30 @@ export default function App() {
               type="button"
               onClick={() => navigateToPage('overview')}
               aria-current={activePage === 'overview' ? 'page' : undefined}
-              className={`transition-colors whitespace-nowrap shrink-0 ${
-                activePage === 'overview'
-                  ? 'text-accent-soft underline decoration-accent underline-offset-8'
-                  : 'hover:text-ink hover:underline hover:underline-offset-8'
+              className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
+                activePage === 'overview' ? 'text-accent-soft' : 'hover:text-ink'
               }`}
             >
               Overview
+              {activePage === 'overview' && (
+                <motion.span
+                  layoutId="nav-active-rail"
+                  transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                  className="absolute right-0 -bottom-1 left-0 h-[2px] rounded-full bg-accent"
+                />
+              )}
             </button>
             <button
               type="button"
               onClick={() => navigateToPage('overview', 'projects')}
-              className="transition-colors hover:text-ink hover:underline hover:underline-offset-8 whitespace-nowrap shrink-0"
+              className="py-1 transition-colors hover:text-ink whitespace-nowrap shrink-0"
             >
               Featured
             </button>
             <button
               type="button"
               onClick={() => navigateToPage('overview', 'journey')}
-              className="transition-colors hover:text-ink hover:underline hover:underline-offset-8 whitespace-nowrap shrink-0"
+              className="py-1 transition-colors hover:text-ink whitespace-nowrap shrink-0"
             >
               Journey
             </button>
@@ -341,27 +323,38 @@ export default function App() {
               type="button"
               onClick={() => navigateToPage('ecosystem')}
               aria-current={activePage === 'ecosystem' ? 'page' : undefined}
-              className={`transition-colors whitespace-nowrap shrink-0 ${
-                activePage === 'ecosystem'
-                  ? 'text-accent-soft underline decoration-accent underline-offset-8'
-                  : 'hover:text-ink hover:underline hover:underline-offset-8'
+              className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
+                activePage === 'ecosystem' ? 'text-accent-soft' : 'hover:text-ink'
               }`}
             >
               Stack &amp; Sync
+              {activePage === 'ecosystem' && (
+                <motion.span
+                  layoutId="nav-active-rail"
+                  transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                  className="absolute right-0 -bottom-1 left-0 h-[2px] rounded-full bg-accent"
+                />
+              )}
             </button>
             <button
               type="button"
               onClick={() => navigateToPage('archive')}
               aria-current={activePage === 'archive' ? 'page' : undefined}
-              className={`transition-colors whitespace-nowrap shrink-0 ${
-                activePage === 'archive'
-                  ? 'text-accent-soft underline decoration-accent underline-offset-8'
-                  : 'hover:text-ink hover:underline hover:underline-offset-8'
+              className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
+                activePage === 'archive' ? 'text-accent-soft' : 'hover:text-ink'
               }`}
             >
               Archive
+              {activePage === 'archive' && (
+                <motion.span
+                  layoutId="nav-active-rail"
+                  transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                  className="absolute right-0 -bottom-1 left-0 h-[2px] rounded-full bg-accent"
+                />
+              )}
             </button>
           </nav>
+          </LayoutGroup>
 
           {/* Zone 3: Quick Jump (⌘K) + 1 Primary CTA + Mobile Toggle */}
           <div className="flex items-center gap-2 shrink-0">
@@ -474,12 +467,8 @@ export default function App() {
             </ul>
           </nav>
         )}
-        {/* 2px Zero-Re-Render Reading Progress Hairline */}
-        <div
-          ref={progressBarRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-accent via-accent-soft to-signal will-change-transform"
-        />
+        {/* Spring-Smoothed Reading Progress Hairline */}
+        <ScrollProgressBar />
       </header>
 
       <main id="main-content">
@@ -491,20 +480,29 @@ export default function App() {
         >
         {activePage === 'overview' && (
           <>
-        {/* HERO SECTION: Mode 4 Asymmetric Specimen — Editorial Typography + 3D Astrolabe */}
-        <section className="relative overflow-hidden pt-8 pb-12 sm:pt-12 md:pt-14 md:pb-16">
-          <HeroAmbientBackdrop />
+        {/* HERO SECTION: Mode 4 Asymmetric Specimen + Multi-Plane Scroll Depth */}
+        <section
+          ref={heroSectionRef}
+          className="relative overflow-hidden pt-8 pb-12 sm:pt-12 md:pt-14 md:pb-16"
+        >
+          <motion.div
+            aria-hidden="true"
+            style={prefersReducedMotion ? undefined : { y: heroBackdropY }}
+            className="pointer-events-none absolute inset-0"
+          >
+            <HeroAmbientBackdrop />
+          </motion.div>
 
           <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-10">
             <div className="grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
-              {/* Left Column: Clean Typographic Hierarchy */}
-              <motion.div
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.48, ease: [0.16, 1, 0.3, 1] }}
-                className="flex min-w-0 flex-col justify-center gap-6 lg:col-span-5"
-              >
-                <div className="flex items-center gap-3">
+              {/* Left Column: 1x Copy Plane with Kinetic Line Reveal */}
+              <div className="flex min-w-0 flex-col justify-center gap-6 lg:col-span-5">
+                <motion.div
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.42, ease: [0.23, 1, 0.32, 1] }}
+                  className="flex items-center gap-3"
+                >
                   <img
                     src="/logo.png"
                     alt="ThanhNguyxnOrg emblem"
@@ -537,28 +535,48 @@ export default function App() {
                       </span>
                     </button>
                   </div>
-                </div>
+                </motion.div>
 
-                <h1 className="font-display text-[clamp(2.85rem,4.8vw,4.5rem)] font-extrabold leading-[0.94] text-ink">
-                  <span className="block">Build.</span>
-                  <span className="block text-ink-secondary">Explore.</span>
-                  <span className="block text-accent">Evolve.</span>
-                </h1>
+                <KineticHeadline
+                  className="font-display text-[clamp(2.85rem,4.8vw,4.5rem)] font-extrabold leading-[0.94] text-ink"
+                  lines={[
+                    { text: 'Build.' },
+                    { text: 'Explore.', className: 'text-ink-secondary' },
+                    { text: 'Evolve.', className: 'text-accent' },
+                  ]}
+                />
 
-                <p className="max-w-[54ch] text-base leading-relaxed text-ink-muted sm:text-lg">
+                <motion.p
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.48,
+                    delay: prefersReducedMotion ? 0 : 0.16,
+                    ease: [0.23, 1, 0.32, 1],
+                  }}
+                  className="max-w-[54ch] text-base leading-relaxed text-ink-muted sm:text-lg"
+                >
                   {ORG_METADATA.subtitle}
-                </p>
+                </motion.p>
 
-                {/* Primary CTA + Compact 3D Node Stepper */}
-                <div className="flex w-full flex-col items-stretch gap-3 pt-1 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
-                  <button
-                    type="button"
+                {/* Primary Magnetic CTA + Compact 3D Node Stepper */}
+                <motion.div
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.48,
+                    delay: prefersReducedMotion ? 0 : 0.24,
+                    ease: [0.23, 1, 0.32, 1],
+                  }}
+                  className="flex w-full flex-col items-stretch gap-3 pt-1 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center"
+                >
+                  <MagneticButton
                     onClick={() => navigateToPage('archive')}
                     className="press-tactile inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-ink-inverse hover:bg-accent-soft sm:w-auto whitespace-nowrap shrink-0"
                   >
                     Browse Repositories
                     <ArrowRight className="size-4" aria-hidden="true" />
-                  </button>
+                  </MagneticButton>
 
                   <div className="inline-flex min-w-0 items-center justify-between gap-1 rounded-lg border border-hairline-strong bg-surface p-1 sm:justify-start">
                     <button
@@ -586,16 +604,21 @@ export default function App() {
                       <ChevronRight className="size-4" aria-hidden="true" />
                     </button>
                   </div>
-                </div>
-              </motion.div>
+                </motion.div>
+              </div>
 
-              {/* Right Column: Interactive Code-Split Three.js Astrolabe Lab */}
+              {/* Right Column: Interactive Three.js Astrolabe Stage with Scroll Depth Plane */}
               <motion.div
                 id="orbital-lab"
-                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.985 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.5, ease: [0.16, 1, 0.3, 1] }}
-                className="min-w-0 lg:col-span-7"
+                transition={{ duration: prefersReducedMotion ? 0 : 0.52, ease: [0.23, 1, 0.32, 1] }}
+                style={
+                  prefersReducedMotion
+                    ? undefined
+                    : { y: heroStageY, scale: heroStageScale }
+                }
+                className="min-w-0 lg:col-span-7 will-change-transform"
               >
                 <Suspense fallback={<OrbitalViewportFallback />}>
                   <OrbitalScene3D
@@ -609,14 +632,14 @@ export default function App() {
             </div>
           </div>
 
-          {/* Mode 2 Full-Bleed Unboxed Typographic Hairline Metrics Rail */}
+          {/* Mode 2 Full-Bleed Unboxed Typographic Hairline Metrics Rail with Cubic Ease-Out Counters */}
           <div className="relative z-10 mt-12 border-y border-hairline bg-canvas-subtle/60">
             <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-10">
               <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
                 <div className="cell-top-beam flex flex-col gap-1 border-r border-b border-hairline py-5 pr-5 transition-colors hover:bg-surface/60 sm:py-6 sm:pr-6 lg:border-b-0">
                   <dt className="font-mono text-xs text-ink-subtle">Public Repositories</dt>
                   <dd className="font-display text-3xl font-bold text-ink tabular-nums">
-                    {syncState.totals.repos}
+                    <CountUpNumber value={syncState.totals.repos} />
                   </dd>
                   <dd className="font-mono text-[11px] text-accent-soft">100% open source</dd>
                 </div>
@@ -624,7 +647,7 @@ export default function App() {
                 <div className="cell-top-beam flex flex-col gap-1 border-b border-hairline py-5 pl-5 transition-colors hover:bg-surface/60 sm:border-r sm:px-6 sm:py-6 lg:border-b-0">
                   <dt className="font-mono text-xs text-ink-subtle">Verified GitHub Stars</dt>
                   <dd className="font-display text-3xl font-bold text-ink tabular-nums">
-                    {syncState.totals.stars}
+                    <CountUpNumber value={syncState.totals.stars} />
                   </dd>
                   <dd className="font-mono text-[11px] text-ink-muted tabular-nums">
                     {syncState.totals.forks} forks across org
@@ -634,7 +657,7 @@ export default function App() {
                 <div className="cell-top-beam flex flex-col gap-1 border-r border-b border-hairline py-5 pr-5 transition-colors hover:bg-surface/60 sm:border-r-0 sm:px-6 sm:py-6 lg:border-r lg:border-b-0">
                   <dt className="font-mono text-xs text-ink-subtle">npm Downloads (30d)</dt>
                   <dd className="font-display text-3xl font-bold text-ink tabular-nums">
-                    {syncState.totals.downloads30d}
+                    <CountUpNumber value={syncState.totals.downloads30d} />
                   </dd>
                   <dd className="font-mono text-[11px] text-accent-soft tabular-nums">
                     {syncState.totals.packages} published packages
@@ -644,7 +667,7 @@ export default function App() {
                 <div className="cell-top-beam flex flex-col gap-1 border-b border-hairline py-5 pl-5 transition-colors hover:bg-surface/60 sm:border-r sm:border-b-0 sm:px-6 sm:py-6">
                   <dt className="font-mono text-xs text-ink-subtle">Live Pages Demos</dt>
                   <dd className="font-display text-3xl font-bold text-ink tabular-nums">
-                    {syncState.totals.demos}
+                    <CountUpNumber value={syncState.totals.demos} />
                   </dd>
                   <dd className="font-mono text-[11px] text-ink-muted">Zero-config browser apps</dd>
                 </div>
@@ -652,7 +675,7 @@ export default function App() {
                 <div className="cell-top-beam col-span-2 flex flex-col gap-1 py-5 transition-colors hover:bg-surface/60 sm:col-span-2 sm:px-6 sm:py-6 lg:col-span-1 lg:pr-0">
                   <dt className="font-mono text-xs text-ink-subtle">Core Languages</dt>
                   <dd className="font-display text-3xl font-bold text-ink tabular-nums">
-                    {syncState.totals.languages.length}
+                    <CountUpNumber value={syncState.totals.languages.length} />
                   </dd>
                   <dd className="truncate font-mono text-[11px] tracking-tight text-ink-muted">
                     {topLanguageSummary}
@@ -663,22 +686,14 @@ export default function App() {
           </div>
         </section>
 
-        {/* Edge-Faded Editorial Tech Strip */}
-        <div
-          aria-hidden="true"
-          className="overflow-hidden border-b border-hairline/80 bg-canvas-subtle py-3.5"
-        >
-          <div className="mask-fade-x mx-auto w-full max-w-[1440px] overflow-hidden">
-            <div className="animate-marquee flex w-max items-center gap-10">
-              {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
-                <span key={i} className="font-mono text-xs text-ink-subtle whitespace-nowrap">
-                  <span className="mr-3 text-accent/80">◆</span>
-                  {item}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
+        {/* THE ONE ENGINEERED PEAK: 100svh Scroll-Scrubbed Observatory Chapter */}
+        <ScrollCraftPeakChapter
+          projects={activeProjects}
+          languageStats={liveLanguageStats}
+          totalStars={syncState.totals.stars}
+          totalDownloads={syncState.totals.downloads30d}
+          onOpenArchive={() => navigateToPage('archive')}
+        />
 
         <SectionSeam label="01 · FEATURED" />
 
@@ -865,7 +880,7 @@ export default function App() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 shrink-0">
-                  <a
+                  <MagneticLink
                     href={ORG_METADATA.issuesUrl}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -873,7 +888,7 @@ export default function App() {
                   >
                     Open an Issue
                     <ArrowRight className="size-4" aria-hidden="true" />
-                  </a>
+                  </MagneticLink>
                   <a
                     href={ORG_METADATA.githubUrl}
                     target="_blank"
