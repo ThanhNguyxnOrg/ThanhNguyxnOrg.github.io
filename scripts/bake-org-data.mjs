@@ -24,7 +24,7 @@ const LOGOS_DIR = path.join(ROOT_DIR, 'public', 'logos');
 const ORG_NAME = 'ThanhNguyxnOrg';
 const TECHSTACK_URL = `https://raw.githubusercontent.com/${ORG_NAME}/.github/main/profile/assets/techstack.json`;
 const NPM_PACKAGES = ['archpulse', 'production-backend-kit'];
-const IMAGE_EXTS = ['.png', '.svg', '.webp', '.jpg', '.jpeg', '.avif'];
+const IMAGE_EXTS = ['.webp', '.avif', '.svg', '.png', '.jpg', '.jpeg'];
 const OPTIONAL_SUFFIXES = [
   '-theme',
   '_theme',
@@ -122,11 +122,11 @@ function findMatchingAsset(files, repoName, baseUrlPath, kind = 'brand') {
 
   // Meta repositories fallback to org brand cover & logo if no dedicated file is dropped
   if (lowerName === '.github' || lowerName === 'thanhnguyxnorg.github.io') {
-    if (kind === 'brand' && files.some((f) => f.toLowerCase() === 'org-github.png')) {
-      return '/brand/org-github.png';
+    if (kind === 'brand' && files.some((f) => f.toLowerCase() === 'org-github.webp')) {
+      return '/brand/org-github.webp';
     }
     if (kind === 'logo') {
-      return '/logo.png';
+      return '/logo.webp';
     }
   }
 

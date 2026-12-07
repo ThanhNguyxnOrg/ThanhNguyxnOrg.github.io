@@ -227,7 +227,7 @@ export default function ExplorerAndEcosystemSection({
                   <img
                     src={project.logo}
                     alt=""
-                    loading="lazy"
+                    loading="eager" decoding="async"
                     onError={(e) => {
                       e.currentTarget.style.display = 'none';
                     }}

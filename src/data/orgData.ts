@@ -172,7 +172,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     topics: [],
     accent: 'highlight',
     pattern: 'orbit',
-    logo: '/logos/mobitether.png',
+    logo: '/logos/mobitether.webp',
     image: '/brand/mobitether-theme.webp',
   },
 
@@ -213,7 +213,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     ],
     accent: 'highlight',
     pattern: 'grid',
-    logo: '/logos/pixelcraft.png',
+    logo: '/logos/pixelcraft.webp',
     image: '/brand/pixelcraft.webp',
   },
 
@@ -248,7 +248,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     ],
     accent: 'highlight',
     pattern: 'grid',
-    logo: '/logos/chess-on-glass.png',
+    logo: '/logos/chess-on-glass.webp',
     image: '/brand/chess-on-glass.webp',
   },
   {
@@ -290,7 +290,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     ],
     accent: 'highlight',
     pattern: 'orbit',
-    logo: '/logos/blendops.png',
+    logo: '/logos/blendops.webp',
     image: '/brand/blendops.webp',
   },
   {
@@ -327,7 +327,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     ],
     accent: 'secondary',
     pattern: 'orbit',
-    logo: '/logos/afterframe-the-last-loop.png',
+    logo: '/logos/afterframe-the-last-loop.webp',
     logoBare: true,
     image: '/brand/afterframe-the-last-loop.webp',
   },
@@ -365,7 +365,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     ],
     accent: 'primary',
     pattern: 'wave',
-    logo: '/logos/lumeo.png',
+    logo: '/logos/lumeo.webp',
     image: '/brand/lumeo.webp',
   },
   {
@@ -447,7 +447,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     ],
     accent: 'primary',
     pattern: 'stack',
-    logo: '/logos/awesome-cert-sherpa.png',
+    logo: '/logos/awesome-cert-sherpa.webp',
     image: '/brand/awesome-cert-sherpa.webp',
   },
   {
@@ -483,7 +483,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     ],
     accent: 'secondary',
     pattern: 'orbit',
-    logo: '/logos/purgekit.png',
+    logo: '/logos/purgekit.webp',
     image: '/brand/purgekit.webp',
   },
   {
@@ -668,7 +668,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     ],
     accent: 'primary',
     pattern: 'grid',
-    logo: '/logos/forgehelm.png',
+    logo: '/logos/forgehelm.webp',
     image: '/brand/forgehelm.webp',
   },
   {
@@ -703,7 +703,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     ],
     accent: 'secondary',
     pattern: 'orbit',
-    logo: '/logos/git-account-switcher.png',
+    logo: '/logos/git-account-switcher.webp',
     image: '/brand/git-account-switcher.webp',
   },
   {
@@ -750,7 +750,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     ],
     accent: 'primary',
     pattern: 'stack',
-    logo: '/logos/judgeloom-core.png',
+    logo: '/logos/judgeloom-core.webp',
     image: '/brand/judgeloom-core.webp',
   },
   {
@@ -786,7 +786,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     ],
     accent: 'highlight',
     pattern: 'wave',
-    logo: '/logos/lagvex.png',
+    logo: '/logos/lagvex.webp',
     image: '/brand/lagvex.webp',
   },
   {
@@ -829,7 +829,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     ],
     accent: 'secondary',
     pattern: 'grid',
-    logo: '/logos/layoutlingua.png',
+    logo: '/logos/layoutlingua.webp',
     image: '/brand/layoutlingua.webp',
   },
   {
@@ -865,7 +865,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     ],
     accent: 'primary',
     pattern: 'orbit',
-    logo: '/logos/locsight.png',
+    logo: '/logos/locsight.webp',
     image: '/brand/locsight.webp',
   },
   {
@@ -904,7 +904,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     ],
     accent: 'highlight',
     pattern: 'stack',
-    logo: '/logos/skillgauge.png',
+    logo: '/logos/skillgauge.webp',
     image: '/brand/skillgauge.webp',
   },
   {
@@ -929,7 +929,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     topics: ['whiteboard', 'inking', 'notes', 'canvas', 'desktop'],
     accent: 'primary',
     pattern: 'grid',
-    logo: '/logos/writecanvas.png',
+    logo: '/logos/writecanvas.webp',
     image: '/brand/writecanvas.webp',
   },
   {
@@ -968,7 +968,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     ],
     accent: 'primary',
     pattern: 'stack',
-    logo: 'https://raw.githubusercontent.com/ThanhNguyxnOrg/Techstack-Studio/main/public/icon-192.png',
+    logo: '/logos/techstack-studio.webp',
     image: '/brand/techstack-studio.webp',
   },
   {
@@ -1010,7 +1010,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     ],
     accent: 'highlight',
     pattern: 'wave',
-    logo: '/logos/chromadna.png',
+    logo: '/logos/chromadna.webp',
     image: '/brand/chromadna.webp',
   },
   {
@@ -1035,7 +1035,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     topics: ['organization', 'portfolio', 'threejs', 'typescript'],
     accent: 'secondary',
     pattern: 'grid',
-    logo: '/logo.png',
+    logo: '/logo.webp',
     image: '/brand/org-github.webp',
   },
   {
@@ -1060,7 +1060,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     topics: ['community-health', 'docs', 'github', 'organization', 'templates'],
     accent: 'secondary',
     pattern: 'wave',
-    logo: '/logo.png',
+    logo: '/logo.webp',
     image: '/brand/org-github.webp',
   },
 ];

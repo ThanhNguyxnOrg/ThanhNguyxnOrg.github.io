@@ -177,8 +177,8 @@ test('mergeLiveGitHubRepos updates stars, preserves curated story, and never dup
 
   const nova = updated.find((p) => p.slug === 'novaengine')!;
   assert.equal(nova.name, 'NovaEngine');
-  assert.equal(nova.image, '/brand/novaengine.png');
-  assert.equal(nova.logo, '/logos/novaengine.png');
+  assert.equal(nova.image, '/brand/novaengine.webp');
+  assert.equal(nova.logo, '/logos/novaengine.webp');
   assert.equal(nova.demoUrl, 'https://thanhnguyxnorg.github.io/NovaEngine/');
 });
 

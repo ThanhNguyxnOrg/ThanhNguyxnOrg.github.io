@@ -136,7 +136,7 @@ export default function FeaturedSection({
                         <img
                           src={lead.logo}
                           alt=""
-                          loading="lazy"
+                          loading="eager" decoding="async"
                           onError={(e) => {
                             e.currentTarget.style.display = 'none';
                           }}
@@ -281,7 +281,7 @@ export default function FeaturedSection({
                             <img
                               src={project.logo}
                               alt=""
-                              loading="lazy"
+                              loading="eager" decoding="async"
                               onError={(e) => {
                                 e.currentTarget.style.display = 'none';
                               }}

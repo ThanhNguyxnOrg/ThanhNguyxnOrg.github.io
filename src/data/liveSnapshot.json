@@ -584,8 +584,8 @@
       "default_branch": "main",
       "license": null,
       "archived": false,
-      "image": "/brand/org-github.png",
-      "logo": "/logo.png"
+      "image": "/brand/org-github.webp",
+      "logo": "/logo.webp"
     },
     {
       "name": "StepDSA",
@@ -615,7 +615,7 @@
         "spdx_id": "MIT"
       },
       "archived": false,
-      "image": "/brand/stepdsa.png",
+      "image": "/brand/stepdsa.webp",
       "logo": "/logos/stepdsa.svg"
     },
     {
@@ -649,8 +649,8 @@
         "spdx_id": "MIT"
       },
       "archived": false,
-      "image": "/brand/lagvex.png",
-      "logo": "/logos/lagvex.png"
+      "image": "/brand/lagvex.webp",
+      "logo": "/logos/lagvex.webp"
     },
     {
       "name": "blendops",
@@ -688,8 +688,8 @@
         "spdx_id": "MIT"
       },
       "archived": false,
-      "image": "/brand/blendops.png",
-      "logo": "/logos/blendops.png"
+      "image": "/brand/blendops.webp",
+      "logo": "/logos/blendops.webp"
     },
     {
       "name": ".github",
@@ -715,8 +715,8 @@
       "default_branch": "main",
       "license": null,
       "archived": false,
-      "image": "/brand/org-github.png",
-      "logo": "/logo.png"
+      "image": "/brand/org-github.webp",
+      "logo": "/logo.webp"
     },
     {
       "name": "chromadna",
@@ -754,8 +754,8 @@
         "spdx_id": "MIT"
       },
       "archived": false,
-      "image": "/brand/chromadna.png",
-      "logo": "/logos/chromadna.png"
+      "image": "/brand/chromadna.webp",
+      "logo": "/logos/chromadna.webp"
     },
     {
       "name": "WriteCanvas",
@@ -787,8 +787,8 @@
         "spdx_id": "Apache-2.0"
       },
       "archived": false,
-      "image": "/brand/writecanvas.png",
-      "logo": "/logos/writecanvas.png"
+      "image": "/brand/writecanvas.webp",
+      "logo": "/logos/writecanvas.webp"
     },
     {
       "name": "Techstack-Studio",
@@ -859,7 +859,7 @@
       "default_branch": "main",
       "license": null,
       "archived": false,
-      "image": "/brand/snapbooth.png",
+      "image": "/brand/snapbooth.webp",
       "logo": "/logos/snapbooth.svg"
     },
     {
@@ -892,8 +892,8 @@
         "spdx_id": "MIT"
       },
       "archived": false,
-      "image": "/brand/locsight.png",
-      "logo": "/logos/locsight.png"
+      "image": "/brand/locsight.webp",
+      "logo": "/logos/locsight.webp"
     },
     {
       "name": "PurgeKit",
@@ -926,8 +926,8 @@
         "spdx_id": "Apache-2.0"
       },
       "archived": false,
-      "image": "/brand/purgekit.png",
-      "logo": "/logos/purgekit.png"
+      "image": "/brand/purgekit.webp",
+      "logo": "/logos/purgekit.webp"
     },
     {
       "name": "SkillGauge",
@@ -960,8 +960,8 @@
       "default_branch": "main",
       "license": null,
       "archived": false,
-      "image": "/brand/skillgauge.png",
-      "logo": "/logos/skillgauge.png"
+      "image": "/brand/skillgauge.webp",
+      "logo": "/logos/skillgauge.webp"
     },
     {
       "name": "lumeo",
@@ -994,8 +994,8 @@
         "spdx_id": "MIT"
       },
       "archived": false,
-      "image": "/brand/lumeo.png",
-      "logo": "/logos/lumeo.png"
+      "image": "/brand/lumeo.webp",
+      "logo": "/logos/lumeo.webp"
     },
     {
       "name": "LayoutLingua",
@@ -1033,8 +1033,8 @@
         "spdx_id": "MIT"
       },
       "archived": false,
-      "image": "/brand/layoutlingua.png",
-      "logo": "/logos/layoutlingua.png"
+      "image": "/brand/layoutlingua.webp",
+      "logo": "/logos/layoutlingua.webp"
     },
     {
       "name": "git-account-switcher",
@@ -1065,8 +1065,8 @@
         "spdx_id": "MIT"
       },
       "archived": false,
-      "image": "/brand/git-account-switcher.png",
-      "logo": "/logos/git-account-switcher.png"
+      "image": "/brand/git-account-switcher.webp",
+      "logo": "/logos/git-account-switcher.webp"
     },
     {
       "name": "judgeloom-core",
@@ -1104,8 +1104,8 @@
         "spdx_id": "AGPL-3.0"
       },
       "archived": false,
-      "image": "/brand/judgeloom-core.png",
-      "logo": "/logos/judgeloom-core.png"
+      "image": "/brand/judgeloom-core.webp",
+      "logo": "/logos/judgeloom-core.webp"
     },
     {
       "name": "cogmint",
@@ -1140,7 +1140,7 @@
         "spdx_id": "MIT"
       },
       "archived": false,
-      "image": "/brand/cogmint.png",
+      "image": "/brand/cogmint.webp",
       "logo": "/logos/cogmint.svg"
     },
     {
@@ -1175,8 +1175,8 @@
         "spdx_id": "MIT"
       },
       "archived": false,
-      "image": "/brand/forgehelm.png",
-      "logo": "/logos/forgehelm.png"
+      "image": "/brand/forgehelm.webp",
+      "logo": "/logos/forgehelm.webp"
     },
     {
       "name": "ClipForge",
@@ -1214,7 +1214,7 @@
         "spdx_id": "MIT"
       },
       "archived": false,
-      "image": "/brand/clipforge.png",
+      "image": "/brand/clipforge.webp",
       "logo": "/logos/clipforge.svg"
     },
     {
@@ -1243,8 +1243,8 @@
       "default_branch": "main",
       "license": null,
       "archived": false,
-      "image": "/brand/chess-on-glass.png",
-      "logo": "/logos/chess-on-glass.png"
+      "image": "/brand/chess-on-glass.webp",
+      "logo": "/logos/chess-on-glass.webp"
     },
     {
       "name": "awesome-cert-sherpa",
@@ -1280,8 +1280,8 @@
         "spdx_id": "MIT"
       },
       "archived": false,
-      "image": "/brand/awesome-cert-sherpa.png",
-      "logo": "/logos/awesome-cert-sherpa.png"
+      "image": "/brand/awesome-cert-sherpa.webp",
+      "logo": "/logos/awesome-cert-sherpa.webp"
     },
     {
       "name": "apidex-hub",
@@ -1316,7 +1316,7 @@
         "spdx_id": "MIT"
       },
       "archived": false,
-      "image": "/brand/apidex-hub.png",
+      "image": "/brand/apidex-hub.webp",
       "logo": "/logos/apidex-hub.svg"
     },
     {
@@ -1351,8 +1351,8 @@
       "default_branch": "main",
       "license": null,
       "archived": false,
-      "image": "/brand/afterframe-the-last-loop.png",
-      "logo": "/logos/afterframe-the-last-loop.png"
+      "image": "/brand/afterframe-the-last-loop.webp",
+      "logo": "/logos/afterframe-the-last-loop.webp"
     }
   ]
 }

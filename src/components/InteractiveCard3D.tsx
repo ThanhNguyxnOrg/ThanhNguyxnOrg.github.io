@@ -213,12 +213,12 @@ export function ProjectArtwork({
     new Set(
       [
         logo,
-        `/logos/${lowerSlug}.png`,
+        `/logos/${lowerSlug}.webp`,
         `/logos/${lowerSlug}.svg`,
-        `/logos/${title}.png`,
+        `/logos/${title}.webp`,
         `/logos/${title}.svg`,
         `/logos/${lowerSlug}.webp`,
-        compactSlug ? `/logos/${compactSlug}.png` : null,
+        compactSlug ? `/logos/${compactSlug}.webp` : null,
         compactSlug ? `/logos/${compactSlug}.svg` : null,
       ].filter((v): v is string => Boolean(v)),
     ),
@@ -342,7 +342,7 @@ export function ProjectArtwork({
           <img
             src={activeLogo}
             alt=""
-            loading="lazy"
+            loading="eager"
             decoding="async"
             onError={() => setLogoIndex((prev) => prev + 1)}
             className="h-full w-full object-contain"

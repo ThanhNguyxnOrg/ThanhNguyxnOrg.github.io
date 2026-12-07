@@ -10,8 +10,8 @@ const RASTER = /\.(png|jpe?g|webp)$/i;
 const rules = [
   {
     dir: join(ROOT, "public/logos"),
-    needs: (meta) => meta.width > 256 || meta.height > 256 || meta.format !== "png",
-    describe: (meta) => `${meta.width}x${meta.height} ${meta.format} (max 256px, png)`,
+    needs: (meta) => meta.width > 256 || meta.height > 256 || !["png", "webp"].includes(meta.format),
+    describe: (meta) => `${meta.width}x${meta.height} ${meta.format} (max 256px, png or webp)`,
     encode: (img) =>
       img.resize({ width: 256, height: 256, fit: "inside", withoutEnlargement: true }).png({ compressionLevel: 9 }),
   },

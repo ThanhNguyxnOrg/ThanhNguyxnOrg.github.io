@@ -261,8 +261,8 @@ export function mergeLiveGitHubRepos(
       defaultBranch: live.default_branch || baked.defaultBranch,
       hasPages: typeof live.has_pages === 'boolean' ? live.has_pages : baked.hasPages,
       demoUrl: resolveValidDemoUrl(baked.name, live.homepage, live.has_pages, baked.demoUrl),
-      image: baked.image || live.image || `/brand/${slug}.png`,
-      logo: baked.logo || live.logo || `/logos/${slug}.png`,
+      image: baked.image || live.image || `/brand/${slug}.webp`,
+      logo: baked.logo || live.logo || `/logos/${slug}.webp`,
     });
   }
 
@@ -318,8 +318,8 @@ export function mergeLiveGitHubRepos(
       defaultBranch: extra.default_branch ?? 'main',
       accent: 'primary',
       pattern: 'orbit',
-      image: extra.image ?? `/brand/${slug}.png`,
-      logo: extra.logo ?? `/logos/${slug}.png`,
+      image: extra.image ?? `/brand/${slug}.webp`,
+      logo: extra.logo ?? `/logos/${slug}.webp`,
     });
   }
 
