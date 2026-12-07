@@ -340,19 +340,27 @@ export function ScrollCraftPeakChapter({
 
   if (!currentRepo) return null;
 
+  const handlePointerMoveStage = (e: MouseEvent<HTMLElement>) => {
+    if (prefersReduced || !stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
+    stageRef.current.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
+    stageRef.current.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
+  };
+
   return (
     <section
       ref={stageRef}
+      onMouseMove={handlePointerMoveStage}
       aria-label="Scroll-driven repository showcase"
       className="relative overflow-x-clip border-b border-hairline bg-canvas py-16 lg:py-20"
     >
-      {/* Subtle Atmospheric Radial Light */}
+      {/* Interactive Cursor Spotlight + Atmospheric Radial Light */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 60% 56% at 72% 50%, color-mix(in oklch, var(--color-accent) 10%, transparent), transparent 72%), radial-gradient(ellipse 44% 52% at 24% 56%, color-mix(in oklch, var(--color-signal) 7%, transparent), transparent 70%)',
+            'radial-gradient(560px circle at var(--spot-x, 72%) var(--spot-y, 50%), color-mix(in oklch, var(--color-accent) 11%, transparent), transparent 68%), radial-gradient(ellipse 46% 52% at 22% 58%, color-mix(in oklch, var(--color-signal) 6%, transparent), transparent 72%)',
         }}
       />
 
@@ -369,7 +377,8 @@ export function ScrollCraftPeakChapter({
                 transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
               >
                 <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-accent-soft">
-                  <span className="tabular-nums">
+                  <span className="inline-flex items-center gap-1.5 tabular-nums">
+                    <span className="size-1.5 rounded-full bg-accent motion-safe:animate-pulse" aria-hidden="true" />
                     {String(activeIndex + 1).padStart(2, '0')} / {String(deckLen).padStart(2, '0')}
                   </span>
                   <span aria-hidden="true" className="text-ink-subtle">
@@ -705,5 +714,175 @@ export function ScrollVelocityMarquee({
         )}
       </div>
     </section>
+  );
+}
+
+/**
+ * Scroll-scrubbed Word Highlight Statement (taste-skill moments.md: word-highlight).
+ * Each word illuminates from muted graphite to crisp bone/emerald ink directly tied to scroll.
+ */
+function HighlightWord({
+  word,
+  accent,
+  progress,
+  start,
+  end,
+  prefersReduced,
+}: {
+  word: string;
+  accent?: boolean;
+  progress: ReturnType<typeof useScroll>['scrollYProgress'];
+  start: number;
+  end: number;
+  prefersReduced: boolean;
+}) {
+  const opacity = useTransform(progress, [start, end], [0.22, 1]);
+  return (
+    <motion.span
+      style={prefersReduced ? undefined : { opacity }}
+      className={`inline-block mr-[0.28em] will-change-transform ${
+        accent ? 'text-accent' : 'text-ink'
+      }`}
+    >
+      {word}
+    </motion.span>
+  );
+}
+
+export function WordHighlightManifesto({
+  repoCount,
+  languageCount,
+}: {
+  repoCount: number;
+  languageCount: number;
+}) {
+  const prefersReduced = Boolean(useReducedMotion());
+  const containerRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start 86%', 'end 44%'],
+  });
+
+  const words = useMemo(
+    () => [
+      { text: `${repoCount}` , accent: true },
+      { text: 'repositories' },
+      { text: 'across' },
+      { text: `${languageCount}` , accent: true },
+      { text: 'languages' },
+      { text: '—' },
+      { text: 'built' },
+      { text: 'in' },
+      { text: 'the' },
+      { text: 'open,', accent: true },
+      { text: 'documented' },
+      { text: 'without' },
+      { text: 'shortcuts,' },
+      { text: 'and' },
+      { text: 'rebuilt' },
+      { text: 'until' },
+      { text: 'they' },
+      { text: 'hold.', accent: true },
+    ],
+    [repoCount, languageCount],
+  );
+
+  return (
+    <section
+      ref={containerRef}
+      aria-label="Engineering craft manifesto"
+      className="border-b border-hairline bg-canvas py-20 md:py-28"
+    >
+      <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-10">
+        <p className="font-mono text-xs text-accent-soft">Engineering Thesis</p>
+        <p className="mt-5 max-w-[26ch] font-display text-3xl font-bold leading-[1.14] tracking-tight sm:text-4xl md:text-5xl lg:text-[3.25rem]">
+          {words.map((w, idx) => {
+            const start = (idx / words.length) * 0.78;
+            const end = Math.min(1, start + 0.18);
+            return (
+              <HighlightWord
+                key={`${w.text}-${idx}`}
+                word={w.text}
+                accent={w.accent}
+                progress={scrollYProgress}
+                start={start}
+                end={end}
+                prefersReduced={prefersReduced}
+              />
+            );
+          })}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Scroll-assembled Closing Architectural Wordmark (taste-skill moments.md: letters-assemble).
+ * Letters glide from subtle staggered offsets into crisp lockstep as you reach the footer.
+ */
+function AssembledLetter({
+  char,
+  index,
+  total,
+  progress,
+  prefersReduced,
+}: {
+  char: string;
+  index: number;
+  total: number;
+  progress: ReturnType<typeof useScroll>['scrollYProgress'];
+  prefersReduced: boolean;
+}) {
+  const direction = index % 2 === 0 ? 1 : -1;
+  const centerDist = Math.abs(index - (total - 1) / 2) / Math.max(1, total / 2);
+  const startY = direction * (16 + centerDist * 22);
+  const y = useTransform(progress, [0, 0.85], [startY, 0]);
+  const opacity = useTransform(progress, [0, 0.75], [0.18, 1]);
+
+  return (
+    <motion.span
+      style={prefersReduced ? undefined : { y, opacity }}
+      className="inline-block will-change-transform"
+    >
+      {char}
+    </motion.span>
+  );
+}
+
+export function ScrollScrubbedClosingWordmark() {
+  const prefersReduced = Boolean(useReducedMotion());
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start 95%', 'end 75%'],
+  });
+  const letters = 'THANHNGUYXNORG'.split('');
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className="overflow-hidden border-t border-hairline bg-canvas-subtle/60 py-10 sm:py-14"
+    >
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col items-center justify-center px-4 sm:px-6 lg:px-10">
+        <div className="flex select-none items-center justify-center font-display text-[clamp(2.25rem,8.4vw,7.25rem)] font-bold leading-none tracking-[-0.04em] text-ink/90">
+          {letters.map((char, idx) => (
+            <AssembledLetter
+              key={`${char}-${idx}`}
+              char={char}
+              index={idx}
+              total={letters.length}
+              progress={scrollYProgress}
+              prefersReduced={prefersReduced}
+            />
+          ))}
+        </div>
+        <motion.div
+          style={prefersReduced ? undefined : { scaleX: scrollYProgress }}
+          className="mt-5 h-[2px] w-full max-w-md origin-center rounded-full bg-gradient-to-r from-transparent via-accent to-transparent will-change-transform"
+        />
+      </div>
+    </div>
   );
 }

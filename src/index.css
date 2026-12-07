@@ -6,28 +6,28 @@
   --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* DTCG 2025.10 Semantic Palette — Obsidian Instrument Monograph */
-  --color-canvas: oklch(14.5% 0.018 262);
-  --color-canvas-subtle: oklch(16.8% 0.022 262);
-  --color-surface: oklch(18.6% 0.026 262);
-  --color-surface-raised: oklch(22.4% 0.032 262);
-  --color-surface-overlay: oklch(25.6% 0.036 262);
-  --color-hairline: oklch(27.5% 0.036 262);
-  --color-hairline-strong: oklch(35.8% 0.048 262);
-  --color-hairline-bright: oklch(44.5% 0.052 262);
+  /* DTCG 2025.10 Semantic Palette — Carbon Graphite & Phosphor Emerald Instrument */
+  --color-canvas: oklch(12.6% 0.010 245);
+  --color-canvas-subtle: oklch(15.2% 0.012 245);
+  --color-surface: oklch(17.6% 0.014 245);
+  --color-surface-raised: oklch(21.4% 0.016 245);
+  --color-surface-overlay: oklch(24.8% 0.018 245);
+  --color-hairline: oklch(27.5% 0.018 245);
+  --color-hairline-strong: oklch(36.2% 0.022 245);
+  --color-hairline-bright: oklch(45.0% 0.026 245);
 
-  --color-ink: oklch(96.8% 0.008 265);
-  --color-ink-secondary: oklch(86.4% 0.018 265);
-  --color-ink-muted: oklch(74.2% 0.024 265);
-  --color-ink-subtle: oklch(66.5% 0.028 265);
-  --color-ink-inverse: oklch(14.5% 0.018 262);
+  --color-ink: oklch(96.6% 0.006 95);
+  --color-ink-secondary: oklch(86.0% 0.010 245);
+  --color-ink-muted: oklch(73.2% 0.014 245);
+  --color-ink-subtle: oklch(64.5% 0.016 245);
+  --color-ink-inverse: oklch(12.6% 0.010 245);
 
-  --color-accent: oklch(76.9% 0.171 70);
-  --color-accent-soft: oklch(87.9% 0.145 88);
-  --color-accent-deep: oklch(55.5% 0.145 64);
-  --color-signal: oklch(76.2% 0.142 232);
-  --color-positive: oklch(77.3% 0.153 163);
-  --color-cluster-alt: oklch(71.4% 0.155 293);
+  --color-accent: oklch(81.5% 0.168 158);
+  --color-accent-soft: oklch(89.5% 0.125 162);
+  --color-accent-deep: oklch(58.0% 0.145 158);
+  --color-signal: oklch(78.5% 0.125 210);
+  --color-positive: oklch(81.5% 0.168 158);
+  --color-cluster-alt: oklch(78.5% 0.145 78);
 
   /* Concentric Radius Scale (B2) */
   --radius-frame: 1rem;

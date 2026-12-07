@@ -51,7 +51,9 @@ import {
   MagneticLink,
   ScrollCraftPeakChapter,
   ScrollProgressBar,
+  ScrollScrubbedClosingWordmark,
   ScrollVelocityMarquee,
+  WordHighlightManifesto,
 } from './components/ScrollCraftMotion';
 
 const LANG_SHORT_MAP: Record<string, string> = {
@@ -710,6 +712,12 @@ export default function App() {
           onInspectDossier={(proj) => setDossierProject(proj)}
         />
 
+        {/* Scroll-Scrubbed Word Highlight Manifesto */}
+        <WordHighlightManifesto
+          repoCount={activeProjects.length}
+          languageCount={liveLanguageStats.length}
+        />
+
         <SectionSeam label="01 · FEATURED" />
 
         {/* Featured Releases Bento Grid (Lead + Top 4 Highlights) */}
@@ -950,7 +958,7 @@ export default function App() {
         </div>
       </main>
 
-      <div aria-hidden="true" className="hairline-divider-glow" />
+      <ScrollScrubbedClosingWordmark />
 
       {/* Quiet Editorial Footer */}
       <footer className="bg-canvas py-14">
