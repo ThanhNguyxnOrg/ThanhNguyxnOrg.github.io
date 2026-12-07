@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type AnchorHTMLAttributes,
@@ -17,9 +18,14 @@ import {
   useSpring,
   useTransform,
 } from 'motion/react';
-import { ArrowRight, Compass } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Eye, Layers, Star } from 'lucide-react';
 import type { OrgProject } from '../data/orgData';
-import type { LanguageStat } from '../utils/projectLogic';
+import {
+  assessProjectScientifically,
+  groupProjectsByCluster,
+  type LanguageStat,
+} from '../utils/projectLogic';
+import { ProjectArtwork } from './InteractiveCard3D';
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
@@ -218,10 +224,10 @@ export function MagneticLink({
 
 /**
  * THE ONE ENGINEERED PEAK (scroll-craft feel.md §2 + devices.md §2 pin & §4 reveal).
- * Desktop (>= 1024px & motion-safe): 240vh scroll-scrubbed 100svh sticky Observatory stage
- * with 3 overlapping narrative beats, continuous SVG meridian pathLength drawing,
- * and scroll-driven clip-path reveal.
- * Mobile & prefers-reduced-motion: clean static 3-row typographic hairline stack (zero scroll trap).
+ * Desktop (>= 1024px & motion-safe): 220vh scroll-scrubbed sticky Observatory stage
+ * displaying REAL flagship brand artwork in a 3D fanned deck (Beat 01), morphing via
+ * clip-path into a live polyglot & cluster telemetry console (Beat 02), and resolving
+ * into interactive live-demo launches (Beat 03). Fits cleanly down to 560px viewport height.
  */
 export function ScrollCraftPeakChapter({
   projects,
@@ -229,12 +235,14 @@ export function ScrollCraftPeakChapter({
   totalStars,
   totalDownloads,
   onOpenArchive,
+  onInspectDossier,
 }: {
   projects: OrgProject[];
   languageStats: LanguageStat[];
   totalStars: number;
   totalDownloads: number;
   onOpenArchive: () => void;
+  onInspectDossier: (project: OrgProject) => void;
 }) {
   const prefersReduced = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
@@ -251,45 +259,62 @@ export function ScrollCraftPeakChapter({
     return () => mq.removeEventListener('change', sync);
   }, []);
 
+  const topFlagships = useMemo(() => {
+    return [...projects]
+      .sort((a, b) => {
+        const diff = assessProjectScientifically(b).score - assessProjectScientifically(a).score;
+        return diff !== 0 ? diff : b.stars - a.stars;
+      })
+      .slice(0, 3);
+  }, [projects]);
+
+  const liveDemoProjects = useMemo(() => {
+    return projects
+      .filter((p) => Boolean(p.demoUrl))
+      .sort((a, b) => b.stars - a.stars || b.pushedAt.localeCompare(a.pushedAt))
+      .slice(0, 3);
+  }, [projects]);
+
+  const clusters = useMemo(() => groupProjectsByCluster(projects), [projects]);
+
   const { scrollYProgress } = useScroll({
     target: stageRef,
     offset: ['start start', 'end end'],
   });
 
   const smoothP = useSpring(scrollYProgress, {
-    stiffness: 160,
-    damping: 28,
+    stiffness: 170,
+    damping: 30,
     restDelta: 0.001,
   });
 
   // Beat 1 (greet at p=0 -> plateau -> fade out 0.28..0.40)
   const beat1Opacity = useTransform(smoothP, [0, 0.28, 0.4], [1, 1, 0]);
-  const beat1Y = useTransform(smoothP, [0, 0.28, 0.4], [0, 0, -24]);
+  const beat1Y = useTransform(smoothP, [0, 0.28, 0.4], [0, 0, -20]);
+
+  // 3D Fanned Deck parallax inside Beat 1
+  const backCardX = useTransform(smoothP, [0, 0.34], [-18, -52]);
+  const backCardRotate = useTransform(smoothP, [0, 0.34], [-3, -7]);
+  const rightCardX = useTransform(smoothP, [0, 0.34], [18, 52]);
+  const rightCardRotate = useTransform(smoothP, [0, 0.34], [3, 7]);
+  const leadDeckScale = useTransform(smoothP, [0, 0.32], [1, 1.03]);
 
   // Beat 2 (fade in 0.30..0.42 -> plateau -> fade out 0.64..0.76)
   const beat2Opacity = useTransform(smoothP, [0.3, 0.42, 0.64, 0.76], [0, 1, 1, 0]);
-  const beat2Y = useTransform(smoothP, [0.3, 0.42, 0.64, 0.76], [24, 0, 0, -24]);
+  const beat2Y = useTransform(smoothP, [0.3, 0.42, 0.64, 0.76], [20, 0, 0, -20]);
+  const wipeRight = useTransform(smoothP, [0.32, 0.45], [100, 0]);
+  const telemetryClip = useMotionTemplate`inset(0% ${wipeRight}% 0% 0%)`;
 
   // Beat 3 (fade in 0.66..0.78 -> hold cleanly to 1.0)
   const beat3Opacity = useTransform(smoothP, [0.66, 0.78, 1], [0, 1, 1]);
-  const beat3Y = useTransform(smoothP, [0.66, 0.78, 1], [24, 0, 0]);
+  const beat3Y = useTransform(smoothP, [0.66, 0.78, 1], [20, 0, 0]);
 
-  // Continuous scroll-scrubbed geometry: SVG orbital meridian & iris ring
-  const outerRingDraw = useTransform(smoothP, [0, 0.65], [0.18, 1]);
-  const innerRingDraw = useTransform(smoothP, [0.2, 0.85], [0.1, 1]);
-  const reticleRotate = useTransform(smoothP, [0, 1], [0, 96]);
-  const reticleScale = useTransform(smoothP, [0, 0.5, 1], [0.94, 1.05, 1.0]);
-
-  // Continuous clip-path wipe on Beat 2 language spectrum bars
-  const wipeRight = useTransform(smoothP, [0.34, 0.62], [100, 0]);
-  const spectrumClip = useMotionTemplate`inset(0% ${wipeRight}% 0% 0%)`;
-
-  // Progress indicators for the 3 chapters
+  // Progress bars for the 3 chapters
   const bar1Scale = useTransform(smoothP, [0, 0.36], [0.15, 1]);
   const bar2Scale = useTransform(smoothP, [0.32, 0.68], [0, 1]);
   const bar3Scale = useTransform(smoothP, [0.66, 1], [0, 1]);
 
-  const topLangs = languageStats.slice(0, 5);
+  const topLangs = languageStats.slice(0, 6);
   const safeTotal = Math.max(1, projects.length);
   const demoCount = projects.filter((p) => Boolean(p.demoUrl)).length;
 
@@ -335,192 +360,299 @@ export function ScrollCraftPeakChapter({
     <section
       ref={stageRef}
       aria-label="Scroll-driven engineering observatory"
-      className="relative h-[230vh] border-b border-hairline bg-canvas"
+      className="relative h-[220vh] border-b border-hairline bg-canvas"
     >
-      <div className="sticky top-16 flex h-[calc(100svh-4rem)] w-full items-center overflow-hidden">
+      <div className="sticky top-16 flex h-[calc(100svh-4rem)] max-h-[820px] min-h-[500px] w-full items-center overflow-hidden py-6">
         {/* Background Atmospheric Radial Light */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 62% 58% at 72% 50%, color-mix(in oklch, var(--color-accent) 9%, transparent), transparent 72%), radial-gradient(ellipse 46% 52% at 24% 60%, color-mix(in oklch, var(--color-signal) 7%, transparent), transparent 70%)',
+              'radial-gradient(ellipse 62% 58% at 72% 50%, color-mix(in oklch, var(--color-accent) 10%, transparent), transparent 72%), radial-gradient(ellipse 46% 52% at 24% 60%, color-mix(in oklch, var(--color-signal) 7%, transparent), transparent 70%)',
           }}
         />
 
-        <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-12 items-center gap-12 px-10">
-          {/* Left 7 Columns: Overlapping Scroll-Scrubbed Narrative Beats */}
-          <div className="relative col-span-7 min-h-[320px]">
-            {/* Beat 01 — Greet at p=0 */}
-            <motion.div
-              style={{ opacity: beat1Opacity, y: beat1Y }}
-              className="absolute inset-0 flex flex-col justify-center"
-            >
-              <p className="font-mono text-xs uppercase tracking-widest text-accent-soft">
-                Observatory · Beat 01
-              </p>
-              <h2 className="mt-3 font-display text-5xl font-bold leading-[1.02] text-ink xl:text-6xl">
-                {projects.length} open repositories.
-                <span className="block text-accent">Zero black boxes.</span>
-              </h2>
-              <p className="mt-5 max-w-[54ch] text-lg leading-relaxed text-ink-muted">
-                Every developer utility, Blender MCP pipeline, and spatial web experiment is
-                documented in the open, synchronized automatically from GitHub and npm every six
-                hours.
-              </p>
-            </motion.div>
-
-            {/* Beat 02 — Polyglot Spectrum with Scroll-Scrubbed Clip-Path Wipe */}
-            <motion.div
-              style={{ opacity: beat2Opacity, y: beat2Y }}
-              className="pointer-events-none absolute inset-0 flex flex-col justify-center"
-            >
-              <p className="font-mono text-xs uppercase tracking-widest text-signal">
-                Polyglot Craft · Beat 02
-              </p>
-              <h2 className="mt-3 font-display text-5xl font-bold leading-[1.02] text-ink xl:text-6xl">
-                Built across {languageStats.length} languages.
-                <span className="block text-ink-secondary">Rebuilt until they hold.</span>
-              </h2>
-
+        <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-12 items-center gap-10 px-10">
+          {/* Left 5 Columns: Narrative Beats + Anchored Progress Rail (never clips on short screens) */}
+          <div className="col-span-5 flex flex-col justify-between gap-8">
+            <div className="relative min-h-[260px]">
+              {/* Beat 01 — Greet at p=0 */}
               <motion.div
-                style={{ clipPath: spectrumClip }}
-                className="mt-7 flex max-w-xl flex-col gap-3 border-t border-hairline pt-5"
+                style={{ opacity: beat1Opacity, y: beat1Y }}
+                className="absolute inset-0 flex flex-col justify-center"
               >
-                {topLangs.map((lang) => {
-                  const pct = Math.max(8, Math.round((lang.count / safeTotal) * 100));
-                  return (
-                    <div key={lang.language} className="flex items-center gap-4 font-mono text-xs">
-                      <span className="w-24 shrink-0 text-ink-secondary">{lang.language}</span>
-                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-raised">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-accent to-signal"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                      <span className="w-16 text-right text-ink-subtle tabular-nums">
-                        {lang.count} repos
-                      </span>
-                    </div>
-                  );
-                })}
+                <p className="font-mono text-xs uppercase tracking-widest text-accent-soft">
+                  Observatory · Beat 01
+                </p>
+                <h2 className="mt-2.5 font-display text-4xl font-bold leading-[1.03] text-ink xl:text-5xl">
+                  {projects.length} open repositories.
+                  <span className="block text-accent">Zero black boxes.</span>
+                </h2>
+                <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-ink-muted">
+                  Every developer utility, Blender MCP pipeline, and spatial web experiment is
+                  documented in the open, synchronized from GitHub and npm every six hours.
+                </p>
               </motion.div>
-            </motion.div>
 
-            {/* Beat 03 — Verifiable Delivery Resolution */}
-            <motion.div
-              style={{ opacity: beat3Opacity, y: beat3Y }}
-              className="absolute inset-0 flex flex-col justify-center"
-            >
-              <p className="font-mono text-xs uppercase tracking-widest text-positive">
-                Verified Telemetry · Beat 03
-              </p>
-              <h2 className="mt-3 font-display text-5xl font-bold leading-[1.02] text-ink xl:text-6xl">
-                Shipped in production.
-                <span className="block text-accent">Ready to fork.</span>
-              </h2>
-              <p className="mt-5 max-w-[54ch] text-lg leading-relaxed text-ink-muted">
-                {totalStars} verified GitHub stars, {totalDownloads} monthly npm downloads, and{' '}
-                {demoCount} live zero-config browser apps. Scroll into the flagship releases below.
-              </p>
-              <div className="mt-7">
-                <button
-                  type="button"
-                  onClick={onOpenArchive}
-                  className="press-tactile inline-flex items-center gap-2 rounded-lg border border-hairline-strong bg-surface px-4 py-2.5 font-mono text-xs font-medium text-accent-soft hover:border-accent hover:text-ink"
-                >
-                  Inspect full {projects.length}-repo index
-                  <ArrowRight className="size-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Right 5 Columns: Scroll-Scrubbed Precision Astrolabe Reticle SVG */}
-          <div className="col-span-5 flex flex-col items-center justify-center">
-            <motion.div
-              style={{ scale: reticleScale }}
-              className="relative flex aspect-square w-full max-w-[400px] items-center justify-center"
-            >
-              <motion.svg
-                viewBox="0 0 360 360"
-                fill="none"
-                aria-hidden="true"
-                style={{ rotate: reticleRotate }}
-                className="h-full w-full"
+              {/* Beat 02 — Polyglot Craft */}
+              <motion.div
+                style={{ opacity: beat2Opacity, y: beat2Y }}
+                className="pointer-events-none absolute inset-0 flex flex-col justify-center"
               >
-                {/* Static calibration crosshairs */}
-                <line x1="180" y1="16" x2="180" y2="344" stroke="var(--color-hairline)" strokeWidth="1" />
-                <line x1="16" y1="180" x2="344" y2="180" stroke="var(--color-hairline)" strokeWidth="1" />
-                <circle cx="180" cy="180" r="158" stroke="var(--color-hairline)" strokeWidth="1" strokeDasharray="3 7" />
+                <p className="font-mono text-xs uppercase tracking-widest text-signal">
+                  Polyglot Craft · Beat 02
+                </p>
+                <h2 className="mt-2.5 font-display text-4xl font-bold leading-[1.03] text-ink xl:text-5xl">
+                  Built across {languageStats.length} languages.
+                  <span className="block text-ink-secondary">Rebuilt until they hold.</span>
+                </h2>
+                <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-ink-muted">
+                  Right tool for each domain: Go WinTun relays, Rust systems, C++23 DSP, Python
+                  agent tools, and TypeScript React 19 interfaces.
+                </p>
+              </motion.div>
 
-                {/* Scroll-drawn primary amber meridian */}
-                <motion.circle
-                  cx="180"
-                  cy="180"
-                  r="132"
-                  stroke="var(--color-accent)"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  style={{ pathLength: outerRingDraw }}
-                />
-
-                {/* Scroll-drawn secondary cyan orbital ring */}
-                <motion.circle
-                  cx="180"
-                  cy="180"
-                  r="92"
-                  stroke="var(--color-signal)"
-                  strokeWidth="1.35"
-                  strokeLinecap="round"
-                  style={{ pathLength: innerRingDraw }}
-                />
-
-                {/* Orbital satellite nodes */}
-                <circle cx="180" cy="48" r="4.5" fill="var(--color-accent-soft)" />
-                <circle cx="272" cy="180" r="4" fill="var(--color-signal)" />
-                <circle cx="114" cy="246" r="3.5" fill="var(--color-positive)" />
-              </motion.svg>
-
-              {/* Stationary center emblem */}
-              <div className="pointer-events-none absolute flex size-24 flex-col items-center justify-center rounded-full border border-hairline-strong bg-surface/95">
-                <Compass className="size-6 text-accent" aria-hidden="true" />
-                <span className="mt-1 font-mono text-[10px] text-ink-subtle tabular-nums">
-                  {projects.length} NODES
-                </span>
-              </div>
-            </motion.div>
-
-            {/* 3-Beat Scroll Chapter Rail */}
-            <div className="mt-6 grid w-full max-w-[340px] grid-cols-3 gap-3 font-mono text-[10px] text-ink-subtle">
-              <div>
-                <div className="h-[2px] w-full overflow-hidden bg-hairline">
-                  <motion.div
-                    style={{ scaleX: bar1Scale }}
-                    className="h-full origin-left bg-accent"
-                  />
+              {/* Beat 03 — Verifiable Delivery Resolution */}
+              <motion.div
+                style={{ opacity: beat3Opacity, y: beat3Y }}
+                className="absolute inset-0 flex flex-col justify-center"
+              >
+                <p className="font-mono text-xs uppercase tracking-widest text-positive">
+                  Verified Telemetry · Beat 03
+                </p>
+                <h2 className="mt-2.5 font-display text-4xl font-bold leading-[1.03] text-ink xl:text-5xl">
+                  Shipped in production.
+                  <span className="block text-accent">Ready to fork.</span>
+                </h2>
+                <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-ink-muted">
+                  {totalStars} verified GitHub stars, {totalDownloads} monthly npm downloads, and{' '}
+                  {demoCount} live zero-config browser apps.
+                </p>
+                <div className="mt-5">
+                  <button
+                    type="button"
+                    onClick={onOpenArchive}
+                    className="press-tactile inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-ink-inverse hover:bg-accent-soft"
+                  >
+                    Inspect full {projects.length}-repo index
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                  </button>
                 </div>
-                <span className="mt-1.5 block">01 · Open</span>
+              </motion.div>
+            </div>
+
+            {/* Anchored 3-Beat Scroll Chapter Rail (always visible inside viewport) */}
+            <div className="grid max-w-sm grid-cols-3 gap-3 border-t border-hairline pt-4 font-mono text-[10px] text-ink-subtle">
+              <div>
+                <div className="h-[2px] w-full overflow-hidden bg-hairline">
+                  <motion.div style={{ scaleX: bar1Scale }} className="h-full origin-left bg-accent" />
+                </div>
+                <span className="mt-1.5 block">01 · Flagships</span>
               </div>
               <div>
                 <div className="h-[2px] w-full overflow-hidden bg-hairline">
-                  <motion.div
-                    style={{ scaleX: bar2Scale }}
-                    className="h-full origin-left bg-signal"
-                  />
+                  <motion.div style={{ scaleX: bar2Scale }} className="h-full origin-left bg-signal" />
                 </div>
                 <span className="mt-1.5 block">02 · Polyglot</span>
               </div>
               <div>
                 <div className="h-[2px] w-full overflow-hidden bg-hairline">
-                  <motion.div
-                    style={{ scaleX: bar3Scale }}
-                    className="h-full origin-left bg-positive"
-                  />
+                  <motion.div style={{ scaleX: bar3Scale }} className="h-full origin-left bg-positive" />
                 </div>
-                <span className="mt-1.5 block">03 · Shipped</span>
+                <span className="mt-1.5 block">03 · Live Demos</span>
               </div>
             </div>
+          </div>
+
+          {/* Right 7 Columns: Real Visual Specimen Stage (Flagship Deck -> Telemetry Matrix -> Live Demos) */}
+          <div className="relative col-span-7 h-[370px] xl:h-[410px]">
+            {/* Visual Stage 1: 3D Fanned Flagship Artwork Deck */}
+            <motion.div
+              style={{ opacity: beat1Opacity }}
+              className="absolute inset-0 flex items-center justify-center"
+            >
+              {topFlagships[1] && (
+                <motion.div
+                  style={{ x: backCardX, rotate: backCardRotate }}
+                  className="surface-hairline pointer-events-none absolute left-2 top-6 w-[62%] overflow-hidden rounded-xl border border-hairline opacity-65 will-change-transform"
+                >
+                  <div className="aspect-[16/9] w-full">
+                    <ProjectArtwork
+                      title={topFlagships[1].name}
+                      image={topFlagships[1].image}
+                      logo={topFlagships[1].logo}
+                      pattern={topFlagships[1].pattern}
+                      accent={topFlagships[1].accent}
+                      className="h-full w-full"
+                    />
+                  </div>
+                </motion.div>
+              )}
+
+              {topFlagships[2] && (
+                <motion.div
+                  style={{ x: rightCardX, rotate: rightCardRotate }}
+                  className="surface-hairline pointer-events-none absolute right-2 bottom-6 w-[62%] overflow-hidden rounded-xl border border-hairline opacity-65 will-change-transform"
+                >
+                  <div className="aspect-[16/9] w-full">
+                    <ProjectArtwork
+                      title={topFlagships[2].name}
+                      image={topFlagships[2].image}
+                      logo={topFlagships[2].logo}
+                      pattern={topFlagships[2].pattern}
+                      accent={topFlagships[2].accent}
+                      className="h-full w-full"
+                    />
+                  </div>
+                </motion.div>
+              )}
+
+              {topFlagships[0] && (
+                <motion.button
+                  type="button"
+                  onClick={() => onInspectDossier(topFlagships[0])}
+                  style={{ scale: leadDeckScale }}
+                  className="surface-hairline overlay-elevation cad-frame group relative z-10 w-[78%] overflow-hidden rounded-xl text-left will-change-transform"
+                >
+                  <div className="media-inset-ring relative aspect-[16/9] w-full overflow-hidden border-b border-hairline">
+                    <ProjectArtwork
+                      title={topFlagships[0].name}
+                      image={topFlagships[0].image}
+                      logo={topFlagships[0].logo}
+                      pattern={topFlagships[0].pattern}
+                      accent={topFlagships[0].accent}
+                      className="h-full w-full"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-4 bg-surface/95 px-4 py-3">
+                    <div className="min-w-0">
+                      <p className="truncate font-display text-base font-bold text-ink group-hover:text-accent-soft">
+                        {topFlagships[0].name}
+                      </p>
+                      <p className="truncate font-mono text-[11px] text-ink-muted">
+                        {topFlagships[0].category} · {topFlagships[0].language}
+                      </p>
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-accent px-2.5 py-1 font-mono text-[11px] font-semibold text-ink-inverse">
+                      <Eye className="size-3" aria-hidden="true" />
+                      Inspect
+                    </span>
+                  </div>
+                </motion.button>
+              )}
+            </motion.div>
+
+            {/* Visual Stage 2: Scroll-Scrubbed Clip-Path Polyglot & Cluster Matrix */}
+            <motion.div
+              style={{ opacity: beat2Opacity, clipPath: telemetryClip }}
+              className="pointer-events-none absolute inset-0 flex items-center"
+            >
+              <div className="surface-hairline cad-frame flex w-full flex-col gap-5 rounded-xl border border-hairline-strong p-6">
+                <div className="flex items-center justify-between border-b border-hairline pb-3 font-mono text-xs">
+                  <span className="inline-flex items-center gap-2 text-signal">
+                    <Layers className="size-3.5" aria-hidden="true" />
+                    LIVE LANGUAGE &amp; DOMAIN TELEMETRY
+                  </span>
+                  <span className="text-ink-subtle tabular-nums">
+                    {languageStats.length} languages · {projects.length} repos
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-2.5">
+                  {topLangs.map((lang) => {
+                    const pct = Math.max(7, Math.round((lang.count / safeTotal) * 100));
+                    return (
+                      <div key={lang.language} className="flex items-center gap-3 font-mono text-xs">
+                        <span className="w-24 shrink-0 text-ink-secondary">{lang.language}</span>
+                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-raised">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-accent via-accent-soft to-signal"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <span className="w-16 text-right text-ink-subtle tabular-nums">
+                          {lang.count} ({pct}%)
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 border-t border-hairline pt-4">
+                  {clusters.map((group) => (
+                    <div
+                      key={group.cluster}
+                      className="flex items-center justify-between rounded-lg border border-hairline bg-canvas-subtle/80 px-3 py-2 font-mono text-[11px]"
+                    >
+                      <span className="truncate text-ink-secondary">{group.cluster}</span>
+                      <span className="ml-2 shrink-0 font-semibold text-accent-soft tabular-nums">
+                        {group.items.length}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Visual Stage 3: Interactive Live Browser Demos Showcase */}
+            <motion.div
+              style={{ opacity: beat3Opacity, y: beat3Y }}
+              className="absolute inset-0 flex flex-col justify-center gap-3"
+            >
+              {liveDemoProjects.map((proj) => (
+                <div
+                  key={proj.slug}
+                  className="surface-hairline group flex items-center justify-between gap-4 rounded-xl border border-hairline-strong/80 p-3 transition-colors hover:border-accent/70"
+                >
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <div className="media-inset-ring relative h-16 w-28 shrink-0 overflow-hidden rounded-lg border border-hairline">
+                      <ProjectArtwork
+                        title={proj.name}
+                        image={proj.image}
+                        logo={proj.logo}
+                        pattern={proj.pattern}
+                        accent={proj.accent}
+                        className="h-full w-full"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate font-display text-base font-bold text-ink">
+                          {proj.name}
+                        </span>
+                        <span className="inline-flex items-center gap-0.5 font-mono text-[11px] text-accent-soft tabular-nums">
+                          <Star className="size-3 text-accent" aria-hidden="true" />
+                          {proj.stars}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 truncate text-xs text-ink-muted">{proj.blurb}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onInspectDossier(proj)}
+                      className="press-tactile rounded-md border border-hairline-strong bg-surface-raised px-2.5 py-1.5 font-mono text-[11px] text-ink-secondary hover:border-accent hover:text-ink"
+                    >
+                      Dossier
+                    </button>
+                    {proj.demoUrl && (
+                      <a
+                        href={proj.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="press-tactile inline-flex items-center gap-1 rounded-md bg-accent px-2.5 py-1.5 font-mono text-[11px] font-semibold text-ink-inverse hover:bg-accent-soft"
+                      >
+                        Live
+                        <ArrowUpRight className="size-3" aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </motion.div>
           </div>
         </div>
       </div>

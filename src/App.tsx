@@ -693,6 +693,7 @@ export default function App() {
           totalStars={syncState.totals.stars}
           totalDownloads={syncState.totals.downloads30d}
           onOpenArchive={() => navigateToPage('archive')}
+          onInspectDossier={(proj) => setDossierProject(proj)}
         />
 
         <SectionSeam label="01 · FEATURED" />
