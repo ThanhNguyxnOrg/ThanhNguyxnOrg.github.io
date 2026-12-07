@@ -791,7 +791,7 @@ export function WordHighlightManifesto({
     <section
       ref={containerRef}
       aria-label="Engineering craft manifesto"
-      className="border-b border-hairline bg-canvas py-20 md:py-28"
+      className="border-b border-hairline bg-canvas-subtle py-20 md:py-28"
     >
       <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-10">
         <p className="font-mono text-xs text-accent-soft">Engineering Thesis</p>

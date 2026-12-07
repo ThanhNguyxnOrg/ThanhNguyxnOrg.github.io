@@ -55,6 +55,7 @@ import {
   ScrollVelocityMarquee,
   WordHighlightManifesto,
 } from './components/ScrollCraftMotion';
+import { MotionArchitectureSection } from './components/MotionShowcaseReels';
 
 const LANG_SHORT_MAP: Record<string, string> = {
   TypeScript: 'TS',
@@ -696,7 +697,13 @@ export default function App() {
           </div>
         </section>
 
-        {/* THE ONE ENGINEERED PEAK: Scroll-Driven Scrollytelling Observatory Chapter */}
+        {/* Velocity-Reactive Dual-Row Repository Stream (Mist Band) */}
+        <ScrollVelocityMarquee
+          projects={activeProjects}
+          onInspectDossier={(proj) => setDossierProject(proj)}
+        />
+
+        {/* THE ONE ENGINEERED PEAK: Scroll-Driven 3D Repo Deck (Alabaster Band) */}
         <ScrollCraftPeakChapter
           projects={activeProjects}
           languageStats={liveLanguageStats}
@@ -706,19 +713,20 @@ export default function App() {
           onInspectDossier={(proj) => setDossierProject(proj)}
         />
 
-        {/* Velocity-Reactive Dual-Row Repository Stream */}
-        <ScrollVelocityMarquee
-          projects={activeProjects}
-          onInspectDossier={(proj) => setDossierProject(proj)}
-        />
-
-        {/* Scroll-Scrubbed Word Highlight Manifesto */}
+        {/* Scroll-Scrubbed Word Highlight Manifesto (Mist Band) */}
         <WordHighlightManifesto
           repoCount={activeProjects.length}
           languageCount={liveLanguageStats.length}
         />
 
-        <SectionSeam label="01 · FEATURED" />
+        {/* 3 Live 60fps Motion Architecture Reels (Alabaster Band) */}
+        <MotionArchitectureSection
+          repoCount={activeProjects.length}
+          demoCount={syncState.totals.demos}
+          languageStats={liveLanguageStats}
+        />
+
+        <SectionSeam label="03 · FEATURED" />
 
         {/* Featured Releases Bento Grid (Lead + Top 4 Highlights) */}
         <FeaturedSection

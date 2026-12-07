@@ -1682,7 +1682,7 @@ export default function OrbitalScene3D({
       ref={containerRef}
       data-testid="orbital-3d-viewport"
       data-cluster-filter={clusterFilter}
-      className="cad-frame relative flex h-[410px] w-full max-w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-hairline bg-canvas shadow-[0_24px_80px_-24px_rgba(245,158,11,0.18)] sm:h-[480px] lg:h-[552px]"
+      className="instrument-bezel cad-frame relative flex h-[410px] w-full max-w-full min-w-0 flex-col overflow-hidden rounded-2xl sm:h-[480px] lg:h-[552px]"
     >
       {/* Isolated WebGL Canvas Mount */}
       <div ref={canvasMountRef} className="absolute inset-0 h-full w-full overflow-hidden" />
