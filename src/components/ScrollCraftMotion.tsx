@@ -17,16 +17,31 @@ import {
   useSpring,
   useTransform,
 } from 'motion/react';
-import { ArrowRight, ArrowUpRight, Eye, Layers, Star } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Eye, Layers, Shuffle, Star } from 'lucide-react';
 import type { OrgProject } from '../data/orgData';
 import {
-  assessProjectScientifically,
   groupProjectsByCluster,
   type LanguageStat,
 } from '../utils/projectLogic';
 import { ProjectArtwork } from './InteractiveCard3D';
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.23, 1, 0.32, 1];
+
+function shuffleWithSeed<T>(items: T[], seed: number): T[] {
+  const copy = [...items];
+  let s = seed >>> 0;
+  const nextRand = () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(nextRand() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
 /**
  * Spring-smoothed reading progress hairline (motion/react useScroll + useSpring).
@@ -271,21 +286,25 @@ export function ScrollCraftPeakChapter({
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  const topFlagships = useMemo(() => {
-    return [...projects]
-      .sort((a, b) => {
-        const diff = assessProjectScientifically(b).score - assessProjectScientifically(a).score;
-        return diff !== 0 ? diff : b.stars - a.stars;
-      })
-      .slice(0, 3);
-  }, [projects]);
+  const [shuffleSeed, setShuffleSeed] = useState<number>(() =>
+    Math.floor(Math.random() * 1_000_000) + 1,
+  );
+
+  const handleShuffleDeck = () => {
+    setShuffleSeed((prev) => (prev + Math.floor(Math.random() * 9973) + 17) % 1_000_000);
+  };
+
+  const featuredDeck = useMemo(() => {
+    const withVisuals = projects.filter((p) => Boolean(p.image));
+    const pool = withVisuals.length >= 3 ? withVisuals : projects;
+    return shuffleWithSeed(pool, shuffleSeed).slice(0, 3);
+  }, [projects, shuffleSeed]);
 
   const liveDemoProjects = useMemo(() => {
-    return projects
-      .filter((p) => Boolean(p.demoUrl))
-      .sort((a, b) => b.stars - a.stars || b.pushedAt.localeCompare(a.pushedAt))
-      .slice(0, 3);
-  }, [projects]);
+    const demos = projects.filter((p) => Boolean(p.demoUrl));
+    const pool = demos.length >= 3 ? demos : projects;
+    return shuffleWithSeed(pool, shuffleSeed + 31337).slice(0, 3);
+  }, [projects, shuffleSeed]);
 
   const clusters = useMemo(() => groupProjectsByCluster(projects), [projects]);
 
@@ -408,6 +427,16 @@ export function ScrollCraftPeakChapter({
                   Every developer utility, Blender MCP pipeline, and spatial web experiment is
                   documented in the open, synchronized from GitHub and npm every six hours.
                 </p>
+                <div className="mt-5">
+                  <button
+                    type="button"
+                    onClick={handleShuffleDeck}
+                    className="press-tactile inline-flex items-center gap-2 rounded-lg border border-hairline-strong bg-surface px-3.5 py-2 font-mono text-xs font-medium text-ink-secondary hover:border-accent hover:text-accent-soft"
+                  >
+                    <Shuffle className="size-3.5 text-accent" aria-hidden="true" />
+                    Shuffle {projects.length} repos
+                  </button>
+                </div>
               </motion.div>
 
               {/* Beat 02 — Polyglot Craft */}
@@ -444,7 +473,7 @@ export function ScrollCraftPeakChapter({
                   {totalStars} verified GitHub stars, {totalDownloads} monthly npm downloads, and{' '}
                   {demoCount} live zero-config browser apps.
                 </p>
-                <div className="mt-5">
+                <div className="mt-5 flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={onOpenArchive}
@@ -452,6 +481,14 @@ export function ScrollCraftPeakChapter({
                   >
                     Inspect full {projects.length}-repo index
                     <ArrowRight className="size-3.5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleShuffleDeck}
+                    className="press-tactile inline-flex items-center gap-1.5 rounded-lg border border-hairline-strong bg-surface px-3 py-2 font-mono text-xs text-ink-secondary hover:border-accent hover:text-accent-soft"
+                  >
+                    <Shuffle className="size-3.5 text-accent" aria-hidden="true" />
+                    Shuffle
                   </button>
                 </div>
               </motion.div>
@@ -499,66 +536,69 @@ export function ScrollCraftPeakChapter({
               style={{ opacity: beat1Opacity }}
               className="absolute inset-0 flex items-center justify-center"
             >
-              {topFlagships[1] && (
+              {featuredDeck[1] && (
                 <motion.div
+                  key={featuredDeck[1].slug}
                   style={{ x: backCardX, rotate: backCardRotate }}
                   className="surface-hairline pointer-events-none absolute left-2 top-6 w-[62%] overflow-hidden rounded-xl border border-hairline opacity-65 will-change-transform"
                 >
                   <div className="aspect-[16/9] w-full">
                     <ProjectArtwork
-                      title={topFlagships[1].name}
-                      image={topFlagships[1].image}
-                      logo={topFlagships[1].logo}
-                      pattern={topFlagships[1].pattern}
-                      accent={topFlagships[1].accent}
+                      title={featuredDeck[1].name}
+                      image={featuredDeck[1].image}
+                      logo={featuredDeck[1].logo}
+                      pattern={featuredDeck[1].pattern}
+                      accent={featuredDeck[1].accent}
                       className="h-full w-full"
                     />
                   </div>
                 </motion.div>
               )}
 
-              {topFlagships[2] && (
+              {featuredDeck[2] && (
                 <motion.div
+                  key={featuredDeck[2].slug}
                   style={{ x: rightCardX, rotate: rightCardRotate }}
                   className="surface-hairline pointer-events-none absolute right-2 bottom-6 w-[62%] overflow-hidden rounded-xl border border-hairline opacity-65 will-change-transform"
                 >
                   <div className="aspect-[16/9] w-full">
                     <ProjectArtwork
-                      title={topFlagships[2].name}
-                      image={topFlagships[2].image}
-                      logo={topFlagships[2].logo}
-                      pattern={topFlagships[2].pattern}
-                      accent={topFlagships[2].accent}
+                      title={featuredDeck[2].name}
+                      image={featuredDeck[2].image}
+                      logo={featuredDeck[2].logo}
+                      pattern={featuredDeck[2].pattern}
+                      accent={featuredDeck[2].accent}
                       className="h-full w-full"
                     />
                   </div>
                 </motion.div>
               )}
 
-              {topFlagships[0] && (
+              {featuredDeck[0] && (
                 <motion.button
+                  key={featuredDeck[0].slug}
                   type="button"
-                  onClick={() => onInspectDossier(topFlagships[0])}
+                  onClick={() => onInspectDossier(featuredDeck[0])}
                   style={{ scale: leadDeckScale }}
                   className="surface-hairline overlay-elevation cad-frame group relative z-10 w-[78%] overflow-hidden rounded-xl text-left will-change-transform"
                 >
                   <div className="media-inset-ring relative aspect-[16/9] w-full overflow-hidden border-b border-hairline">
                     <ProjectArtwork
-                      title={topFlagships[0].name}
-                      image={topFlagships[0].image}
-                      logo={topFlagships[0].logo}
-                      pattern={topFlagships[0].pattern}
-                      accent={topFlagships[0].accent}
+                      title={featuredDeck[0].name}
+                      image={featuredDeck[0].image}
+                      logo={featuredDeck[0].logo}
+                      pattern={featuredDeck[0].pattern}
+                      accent={featuredDeck[0].accent}
                       className="h-full w-full"
                     />
                   </div>
                   <div className="flex items-center justify-between gap-4 bg-surface/95 px-4 py-3">
                     <div className="min-w-0">
                       <p className="truncate font-display text-base font-bold text-ink group-hover:text-accent-soft">
-                        {topFlagships[0].name}
+                        {featuredDeck[0].name}
                       </p>
                       <p className="truncate font-mono text-[11px] text-ink-muted">
-                        {topFlagships[0].category} · {topFlagships[0].language}
+                        {featuredDeck[0].category} · {featuredDeck[0].language}
                       </p>
                     </div>
                     <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-accent px-2.5 py-1 font-mono text-[11px] font-semibold text-ink-inverse">
