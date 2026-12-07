@@ -10,8 +10,8 @@ const RASTER = /\.(png|jpe?g|webp)$/i;
 const rules = [
   {
     dir: join(ROOT, "public/logos"),
-    needs: (meta) => meta.width > 256 || meta.height > 256 || meta.format !== "png",
-    describe: (meta) => `${meta.width}x${meta.height} ${meta.format} (max 256px, png)`,
+    needs: (meta) => meta.width > 256 || meta.height > 256 || !["png", "webp"].includes(meta.format),
+    describe: (meta) => `${meta.width}x${meta.height} ${meta.format} (max 256px, png or webp)`,
     encode: (img) =>
       img.resize({ width: 256, height: 256, fit: "inside", withoutEnlargement: true }).png({ compressionLevel: 9 }),
   },
@@ -19,12 +19,12 @@ const rules = [
     dir: join(ROOT, "public/brand"),
     needs: (meta) =>
       !(
-        meta.format === "png" &&
+        (meta.format === "png" || meta.format === "webp") &&
         ((meta.width === 1024 && meta.height === 512) ||
           (meta.width === 1280 && meta.height === 640))
       ),
     describe: (meta) =>
-      `${meta.width}x${meta.height} ${meta.format} (expects 1024x512 or 1280x640 2:1 png)`,
+      `${meta.width}x${meta.height} ${meta.format} (expects 1024x512 or 1280x640 2:1 png/webp)`,
     encode: (img) =>
       img.resize({ width: 1024, height: 512, fit: "cover", position: "centre" }).png({ compressionLevel: 9 }),
   },

@@ -1,11 +1,20 @@
 <!doctype html>
 <html lang="en" class="dark">
   <head>
+    <link rel="preload" as="image" href="/logo.webp" type="image/webp" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#07090F" />
     <title>ThanhNguyxnOrg · Build. Explore. Evolve.</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0F0D0C" />
     <meta
       name="description"
       content="Interactive 3D showcase and engineering index for ThanhNguyxnOrg, an independent technology practice building developer tools, AI workflows, and open-source utilities."
@@ -36,14 +45,20 @@
 
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "ThanhNguyxnOrg",
+        "url": "https://thanhnguyxnorg.github.io/",
+        "logo": "https://thanhnguyxnorg.github.io/logo.png",
+        "sameAs": ["https://github.com/ThanhNguyxnOrg"],
+        "description": "Independent technology practice building developer tools, AI workflows, and open-source utilities."
+      }
+    </script>
   </head>
-  <body class="bg-[#07090F] text-[#F4F5FA] antialiased selection:bg-[#FCD34D] selection:text-[#07090F]">
+  <body class="bg-canvas text-ink antialiased selection:bg-accent-soft selection:text-ink-inverse">
     <div id="root"></div>
     <noscript>
       <div style="max-width: 42rem; margin: 4rem auto; padding: 0 1.5rem; font-family: sans-serif; line-height: 1.6">

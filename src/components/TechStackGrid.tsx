@@ -5,7 +5,7 @@ export default function TechStackGrid() {
     <div className="flex flex-col gap-5">
       {TECH_STACK.map((group) => (
         <div key={group.category} className="flex flex-col gap-2.5">
-          <p className="font-mono text-xs font-medium uppercase tracking-wider text-[#F59E0B]">
+          <p className="font-mono text-xs font-medium uppercase tracking-wider text-accent">
             {group.category}
           </p>
           <ul className="flex flex-wrap gap-2" aria-label={`${group.category} technologies`}>
@@ -19,7 +19,7 @@ export default function TechStackGrid() {
                     rel="noreferrer"
                     title={label}
                     aria-label={label}
-                    className="flex size-12 items-center justify-center rounded-xl border border-[#1E263B] bg-[#0E1320] transition-colors hover:border-[#F59E0B]"
+                    className="flex size-12 items-center justify-center rounded-xl border border-hairline bg-[#0E1320] transition-colors hover:border-accent"
                   >
                     <img
                       src={item.svg}
@@ -33,7 +33,7 @@ export default function TechStackGrid() {
                   </a>
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded-md border border-[#1E263B] bg-[#07090F] px-2 py-1 font-mono text-[11px] text-[#F4F5FA] opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
+                    className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded-md border border-hairline bg-canvas px-2 py-1 font-mono text-[11px] text-ink opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
                   >
                     {label}
                   </span>

@@ -2,32 +2,53 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: 'Outfit', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* ThanhNguyxn Design System Tokens: Obsidian Canvas · Primer Hairline Structure · Fluent Spatial Polish */
-  --color-obsidian: #07090f;
-  --color-canvas-subtle: #0a0e18;
-  --color-surface: #0d111c;
-  --color-surface-raised: #131928;
-  --color-surface-overlay: #182033;
-  --color-border-subtle: #1e263b;
-  --color-border-strong: #2d3854;
-  --color-gold: #f59e0b;
-  --color-gold-soft: #fcd34d;
-  --color-gold-deep: #b45309;
-  --color-cyan-signal: #38bdf8;
+  /* DTCG 2025.10 Semantic Palette — Taste-Skill Deep Espresso-Obsidian + Safety Vermilion */
+  --color-canvas: oklch(12.4% 0.012 38);
+  --color-canvas-subtle: oklch(15.0% 0.014 38);
+  --color-surface: oklch(17.5% 0.016 38);
+  --color-surface-raised: oklch(21.4% 0.018 40);
+  --color-surface-overlay: oklch(24.6% 0.020 40);
+  --color-hairline: oklch(26.5% 0.018 40);
+  --color-hairline-strong: oklch(35.0% 0.024 42);
+  --color-hairline-bright: oklch(44.0% 0.028 44);
+
+  --color-ink: oklch(96.8% 0.006 75);
+  --color-ink-secondary: oklch(86.2% 0.012 65);
+  --color-ink-muted: oklch(73.2% 0.016 55);
+  --color-ink-subtle: oklch(64.2% 0.018 50);
+  --color-ink-inverse: oklch(12.4% 0.012 38);
+
+  --color-accent: oklch(68.0% 0.205 36);
+  --color-accent-soft: oklch(79.5% 0.160 44);
+  --color-accent-deep: oklch(52.0% 0.175 34);
+  --color-signal: oklch(76.5% 0.125 208);
+  --color-positive: oklch(78.0% 0.152 154);
+  --color-cluster-alt: oklch(78.5% 0.145 78);
+
+  /* Concentric Radius Scale (B2) */
+  --radius-frame: 1rem;
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
+  --radius-chip: 0.375rem;
 }
 
 @layer base {
   html {
-    background-color: #07090f;
-    color: #f4f5fa;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
     color-scheme: dark;
+    caret-color: var(--color-accent);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     overflow-x: clip;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   h1, h2, h3, h4 {
@@ -35,10 +56,56 @@
     text-wrap: balance;
   }
 
+  h1 {
+    letter-spacing: -0.035em;
+  }
+
+  h2 {
+    letter-spacing: -0.025em;
+  }
+
+  h3 {
+    letter-spacing: -0.015em;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  summary {
+    touch-action: manipulation;
+  }
+
+  select,
+  option {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+  }
+
   :focus-visible {
-    outline: 2px solid #fcd34d;
+    outline: 2px solid var(--color-accent-soft);
     outline-offset: 2px;
   }
+}
+
+/* First-focusable Skip to Main Content link */
+.skip-to-main {
+  position: fixed;
+  inset-block-start: -100%;
+  inset-inline-start: 1rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border-radius: var(--radius-control);
+  background-color: var(--color-accent);
+  color: var(--color-ink-inverse);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: inset-block-start 0.15s ease-out;
+}
+
+.skip-to-main:focus {
+  inset-block-start: 0.75rem;
 }
 
 .no-scrollbar {
@@ -54,34 +121,27 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Precision Architectural Grid & Dot-Matrix (Vercel / Linear / v0 craft) */
+/* Subtle architectural surface textures (Dark Espresso-Obsidian) */
 .bg-blueprint-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+    linear-gradient(to right, rgb(255 255 255 / 0.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.024) 1px, transparent 1px);
   background-size: 48px 48px;
 }
 
 .bg-dot-matrix {
-  background-image: radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(255 245 235 / 0.12) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
 .bg-diagonal-hatch {
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(255, 255, 255, 0.022) 0px,
-    rgba(255, 255, 255, 0.022) 1px,
+    rgb(255 255 255 / 0.02) 0px,
+    rgb(255 255 255 / 0.02) 1px,
     transparent 1px,
     transparent 10px
   );
-}
-
-.bg-gold-grid {
-  background-image:
-    linear-gradient(to right, rgba(245, 158, 11, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(245, 158, 11, 0.04) 1px, transparent 1px);
-  background-size: 28px 28px;
 }
 
 .mask-fade-x {
@@ -89,25 +149,89 @@
   -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
 }
 
-/* Subtle top specular edge highlight (Linear / Fluent polish) */
+/* Crisp Dark Surface Elevation */
 .surface-hairline {
-  background: linear-gradient(180deg, rgba(17, 22, 36, 0.92) 0%, rgba(10, 14, 24, 0.98) 100%);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
-    0 18px 42px -20px rgba(0, 0, 0, 0.72);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--color-surface) 95%, var(--color-ink) 5%) 0%,
+    var(--color-canvas-subtle) 100%
+  );
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.06);
 }
 
 .surface-hairline-interactive {
-  transition: border-color 0.22s ease, box-shadow 0.25s ease, transform 0.25s ease;
+  transition:
+    transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.surface-hairline-interactive:hover {
+/* Floating Modal / Overlay Elevation */
+.overlay-elevation {
   box-shadow:
-    inset 0 1px 0 0 rgba(252, 211, 77, 0.16),
-    0 22px 48px -20px rgba(245, 158, 11, 0.12);
+    0 0 0 1px color-mix(in oklch, var(--color-hairline-strong) 85%, transparent),
+    inset 0 1px 0 0 rgb(255 255 255 / 0.07),
+    0 14px 32px -10px rgb(6 4 2 / 0.65),
+    0 28px 64px -18px rgb(6 4 2 / 0.85);
 }
 
-/* Subtle architectural top-edge highlight beam on hover */
+/* Dark Instrument Viewport Bezel (scoped dark tokens for 3D WebGL & live terminal reels inside light studio) */
+.instrument-bezel {
+  --color-canvas: oklch(14.0% 0.014 38);
+  --color-canvas-subtle: oklch(17.0% 0.016 38);
+  --color-surface: oklch(19.5% 0.018 38);
+  --color-surface-raised: oklch(23.5% 0.020 38);
+  --color-hairline: oklch(30.0% 0.022 40);
+  --color-hairline-strong: oklch(39.0% 0.026 42);
+  --color-ink: oklch(97.0% 0.006 75);
+  --color-ink-secondary: oklch(86.5% 0.012 65);
+  --color-ink-muted: oklch(73.5% 0.016 55);
+  --color-ink-subtle: oklch(64.5% 0.018 50);
+  --color-ink-inverse: oklch(14.0% 0.014 38);
+  --color-accent: oklch(67.5% 0.210 36);
+  --color-accent-soft: oklch(78.5% 0.165 44);
+  --color-signal: oklch(76.5% 0.125 205);
+  --color-positive: oklch(78.5% 0.155 154);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  box-shadow:
+    0 0 0 1px var(--color-hairline),
+    0 24px 56px -20px rgb(24 14 8 / 0.34);
+}
+
+/* Taste-Skill Atmospheric Solar Horizon Hero (espresso sky -> burnt sienna -> radiant solar orange) */
+.solar-horizon-hero {
+  background:
+    radial-gradient(ellipse 110% 58% at 50% 102%, oklch(68% 0.215 39) 0%, oklch(50% 0.175 34) 36%, oklch(26% 0.080 34) 68%, oklch(13% 0.022 36) 100%);
+  color: oklch(98.5% 0.006 75);
+}
+
+/* Crisp 1px inset media outline */
+.media-inset-ring::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.08);
+  pointer-events: none;
+  z-index: 25;
+}
+
+/* Tactile Press Compression (taste-skill motion.md: 150ms in, 120ms out, 90ms press) */
+.press-tactile {
+  transition:
+    transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out,
+    color 0.15s ease-out;
+}
+
+.press-tactile:active {
+  transform: scale(0.985) translateY(1px);
+  transition-duration: 90ms;
+}
+
+/* Subtle architectural top-edge highlight beam on hover (fine-pointer only) */
 .cell-top-beam {
   position: relative;
 }
@@ -115,18 +239,30 @@
 .cell-top-beam::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 14%;
-  right: 14%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.65), rgba(56, 189, 248, 0.45), transparent);
+  inset-block-start: 0;
+  inset-inline: 14%;
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklch, var(--color-accent) 75%, transparent),
+    color-mix(in oklch, var(--color-signal) 55%, transparent),
+    transparent
+  );
   opacity: 0;
-  transition: opacity 0.28s ease;
+  transition: opacity 0.2s ease-out;
   pointer-events: none;
 }
 
-.cell-top-beam:hover::before {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .cell-top-beam:hover::before {
+    opacity: 1;
+  }
+
+  .surface-hairline-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -10px rgb(15 23 42 / 0.1);
+  }
 }
 
 @keyframes marquee-slide {
@@ -147,9 +283,9 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(30, 38, 59, 0.9) 18%,
-    rgba(245, 158, 11, 0.32) 50%,
-    rgba(30, 38, 59, 0.9) 82%,
+    var(--color-hairline) 18%,
+    color-mix(in oklch, var(--color-accent) 34%, transparent) 50%,
+    var(--color-hairline) 82%,
     transparent 100%
   );
 }
@@ -168,42 +304,42 @@
   width: 11px;
   height: 11px;
   opacity: 0.65;
-  transition: opacity 0.25s ease, border-color 0.25s ease;
+  transition: opacity 0.22s ease-out, border-color 0.22s ease-out;
 }
 
 .cad-frame::before {
-  top: -1px;
-  left: -1px;
-  border-top: 1.5px solid rgba(245, 158, 11, 0.62);
-  border-left: 1.5px solid rgba(245, 158, 11, 0.62);
+  inset-block-start: -1px;
+  inset-inline-start: -1px;
+  border-top: 1.5px solid color-mix(in oklch, var(--color-accent) 62%, transparent);
+  border-left: 1.5px solid color-mix(in oklch, var(--color-accent) 62%, transparent);
   border-top-left-radius: inherit;
 }
 
 .cad-frame::after {
-  right: -1px;
-  bottom: -1px;
-  border-right: 1.5px solid rgba(56, 189, 248, 0.5);
-  border-bottom: 1.5px solid rgba(56, 189, 248, 0.5);
+  inset-inline-end: -1px;
+  inset-block-end: -1px;
+  border-right: 1.5px solid color-mix(in oklch, var(--color-signal) 50%, transparent);
+  border-bottom: 1.5px solid color-mix(in oklch, var(--color-signal) 50%, transparent);
   border-bottom-right-radius: inherit;
 }
 
-.cad-frame:hover::before,
-.cad-frame:hover::after {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .cad-frame:hover::before,
+  .cad-frame:hover::after {
+    opacity: 1;
+  }
 }
 
-/* Editorial Top Spotlight Callout Canvas (v0 / Linear inspired) */
+/* Editorial Top Spotlight Callout Canvas */
 .ambient-cta-glow {
   background-image:
-    radial-gradient(ellipse 55% 65% at 50% 0%, rgba(245, 158, 11, 0.13), transparent 72%),
-    radial-gradient(ellipse 40% 55% at 85% 100%, rgba(56, 189, 248, 0.08), transparent 72%),
-    linear-gradient(180deg, rgba(16, 21, 35, 0.96) 0%, rgba(9, 13, 22, 0.99) 100%);
-  box-shadow:
-    inset 0 1px 0 0 rgba(252, 211, 77, 0.18),
-    0 24px 56px -24px rgba(0, 0, 0, 0.82);
+    radial-gradient(ellipse 55% 65% at 50% 0%, color-mix(in oklch, var(--color-accent) 13%, transparent), transparent 72%),
+    radial-gradient(ellipse 40% 55% at 85% 100%, color-mix(in oklch, var(--color-signal) 8%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--color-surface) 0%, var(--color-canvas-subtle) 100%);
+  box-shadow: inset 0 1px 0 0 color-mix(in oklch, var(--color-accent-soft) 18%, transparent);
 }
 
-/* Pointer-tracked specular illumination (Vercel / Linear / v0 spotlight surface) */
+/* Pointer-tracked specular illumination (fine-pointer only — B5) */
 .spotlight-surface {
   position: relative;
 }
@@ -215,21 +351,23 @@
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.28s ease;
+  transition: opacity 0.25s ease-out;
   background: radial-gradient(
     360px circle at var(--spot-x, 50%) var(--spot-y, 0%),
-    rgba(245, 158, 11, 0.11),
-    rgba(56, 189, 248, 0.04) 42%,
+    color-mix(in oklch, var(--color-accent) 10%, transparent),
+    color-mix(in oklch, var(--color-signal) 4%, transparent) 42%,
     transparent 70%
   );
   z-index: 1;
 }
 
-.spotlight-surface:hover::after {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-surface:hover::after {
+    opacity: 1;
+  }
 }
 
-/* Architectural Vector Signal Animations (Linear / Stripe bento craft) */
+/* Architectural Vector Signal Animations */
 @keyframes svg-dash-travel {
   from {
     stroke-dashoffset: 64;
@@ -286,7 +424,7 @@
 /* Slim Obsidian Scrollbar for Modals & Code Viewers */
 .obsidian-scroll {
   scrollbar-width: thin;
-  scrollbar-color: #2d3854 #07090f;
+  scrollbar-color: var(--color-hairline-strong) var(--color-canvas);
 }
 
 .obsidian-scroll::-webkit-scrollbar {
@@ -295,16 +433,32 @@
 }
 
 .obsidian-scroll::-webkit-scrollbar-track {
-  background: #07090f;
+  background: var(--color-canvas);
 }
 
 .obsidian-scroll::-webkit-scrollbar-thumb {
-  background-color: #2d3854;
+  background-color: var(--color-hairline-strong);
   border-radius: 9999px;
 }
 
 .obsidian-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: #f59e0b;
+  background-color: var(--color-accent);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  header,
+  [role="dialog"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: var(--color-canvas) !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .surface-hairline,
+  .overlay-elevation {
+    border: 1px solid CanvasText;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -315,5 +469,25 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  [aria-hidden="true"],
+  canvas {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  a[href]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
   }
 }

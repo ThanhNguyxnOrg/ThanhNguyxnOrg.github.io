@@ -150,20 +150,20 @@ export function InteractiveCard3D({
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`group/tilt relative min-w-0 rounded-2xl ${className}`}
+      className={`group/tilt relative min-w-0 rounded-xl ${className}`}
     >
       {/* Fluent Reveal Cursor-Tracking Border Highlight */}
       <div
         ref={borderGlowRef}
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-[1px] z-0 rounded-2xl opacity-0"
+        className="pointer-events-none absolute -inset-[1px] z-0 rounded-xl opacity-0"
       />
       <div className="relative z-10 h-full w-full">{children}</div>
       {/* Specular Surface Sheen */}
       <div
         ref={glareRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-20 rounded-2xl opacity-0"
+        className="pointer-events-none absolute inset-0 z-20 rounded-xl opacity-0"
       />
     </div>
   );
@@ -200,12 +200,10 @@ export function ProjectArtwork({
     new Set(
       [
         image,
-        `/brand/${lowerSlug}.png`,
-        `/brand/${title}.png`,
         `/brand/${lowerSlug}.webp`,
         `/brand/${lowerSlug}.jpg`,
         `/brand/${lowerSlug}.svg`,
-        compactSlug ? `/brand/${compactSlug}.png` : null,
+        compactSlug ? `/brand/${compactSlug}.webp` : null,
       ].filter((v): v is string => Boolean(v)),
     ),
   );
@@ -213,12 +211,12 @@ export function ProjectArtwork({
     new Set(
       [
         logo,
-        `/logos/${lowerSlug}.png`,
+        `/logos/${lowerSlug}.webp`,
         `/logos/${lowerSlug}.svg`,
-        `/logos/${title}.png`,
+        `/logos/${title}.webp`,
         `/logos/${title}.svg`,
         `/logos/${lowerSlug}.webp`,
-        compactSlug ? `/logos/${compactSlug}.png` : null,
+        compactSlug ? `/logos/${compactSlug}.webp` : null,
         compactSlug ? `/logos/${compactSlug}.svg` : null,
       ].filter((v): v is string => Boolean(v)),
     ),
@@ -231,12 +229,18 @@ export function ProjectArtwork({
   const activeLogo = logoIndex < logoCandidates.length ? logoCandidates[logoIndex] : null;
 
   const strokeColor =
-    accent === 'highlight' ? '#FCD34D' : accent === 'primary' ? '#F59E0B' : '#38BDF8';
+    accent === 'highlight'
+      ? 'var(--color-accent-soft)'
+      : accent === 'primary'
+        ? 'var(--color-accent)'
+        : 'var(--color-signal)';
   const safeId = title.replace(/[^a-zA-Z0-9]/g, '');
 
   return (
     <div
-      className={`group/art relative overflow-hidden bg-[#0A0E19] bg-blueprint-grid ${className}`}
+      role="img"
+      aria-label={`${title} project preview`}
+      className={`group/art relative overflow-hidden bg-canvas-subtle ${className}`}
     >
       {/* Procedural Architectural SVG Fallback / Underlay */}
       <svg
@@ -315,12 +319,13 @@ export function ProjectArtwork({
       {activeImage && (
         <img
           src={activeImage}
-          alt={`${title} project preview`}
-          loading="lazy"
+          alt=""
+          loading="eager"
           decoding="async"
+          fetchPriority="high"
           referrerPolicy="no-referrer"
           onError={() => setImgIndex((prev) => prev + 1)}
-          className={`relative z-10 h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/tilt:scale-[1.03] ${
+          className={`relative z-10 h-full w-full transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/tilt:scale-[1.03] ${
             compact ? 'object-contain p-2' : 'object-cover'
           }`}
         />
@@ -332,26 +337,18 @@ export function ProjectArtwork({
           className={`pointer-events-none absolute bottom-3 left-3 z-30 flex items-center justify-center overflow-hidden rounded-lg ${
             logoBare
               ? 'size-10 bg-transparent p-0 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]'
-              : 'size-8 border border-[#2D3854]/90 bg-[#07090F]/90 p-1 shadow-lg'
+              : 'size-8 border border-hairline-strong/90 bg-canvas/90 p-1'
           }`}
         >
           <img
             src={activeLogo}
             alt=""
-            loading="lazy"
+            loading="eager"
             decoding="async"
             onError={() => setLogoIndex((prev) => prev + 1)}
             className="h-full w-full object-contain"
           />
         </div>
-      )}
-
-      {/* Measured Gradient Scrim */}
-      {!compact && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-1/3 bg-gradient-to-t from-[#07090F]/80 via-[#07090F]/25 to-transparent"
-        />
       )}
     </div>
   );

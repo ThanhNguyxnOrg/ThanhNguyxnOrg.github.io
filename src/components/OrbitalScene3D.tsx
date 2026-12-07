@@ -42,9 +42,9 @@ const CAMERA_PRESETS: Record<
 };
 
 const FINISH_OPTIONS: { id: MaterialFinish; label: string; swatch: string }[] = [
-  { id: 'obsidian-gold', label: 'Gold', swatch: '#F59E0B' },
-  { id: 'brushed-titanium', label: 'Titanium', swatch: '#CBD5E1' },
-  { id: 'optical-crystal', label: 'Crystal', swatch: '#38BDF8' },
+  { id: 'obsidian-gold', label: 'Gold', swatch: 'var(--color-accent)' },
+  { id: 'brushed-titanium', label: 'Titanium', swatch: 'var(--color-ink-secondary)' },
+  { id: 'optical-crystal', label: 'Crystal', swatch: 'var(--color-signal)' },
 ];
 
 type PlanetArchetype = 'ai' | 'systems' | 'media' | 'learning';
@@ -84,24 +84,28 @@ function getPlanetSilhouette(proj: OrgProject, idx: number): PlanetSilhouette {
   return idx % 2 === 0 ? 'cubesat' : 'relay';
 }
 
+function channelColor(r: number, g: number, b: number, a = 1): string {
+  return `rgb(${r} ${g} ${b} / ${a})`;
+}
+
 function createBrushedMetalTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 256;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#888888';
+    ctx.fillStyle = channelColor(136, 136, 136);
     ctx.fillRect(0, 0, 256, 256);
     for (let y = 0; y < 256; y++) {
       const lum = 105 + ((y * 53) % 58) + Math.round(Math.sin(y * 0.45) * 14);
-      ctx.fillStyle = `rgb(${lum},${lum},${lum})`;
+      ctx.fillStyle = channelColor(lum, lum, lum);
       ctx.fillRect(0, y, 256, 1);
     }
     for (let i = 0; i < 420; i++) {
       const x = (i * 79) % 256;
       const y = (i * 137) % 256;
       const w = 18 + (i % 46);
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.12)' : 'rgba(20,20,20,0.14)';
+      ctx.fillStyle = i % 2 === 0 ? channelColor(255, 255, 255, 0.12) : channelColor(20, 20, 20, 0.14);
       ctx.fillRect(x, y, w, 1);
     }
   }
@@ -144,10 +148,10 @@ function createRadialGlowTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
-    grad.addColorStop(0, 'rgba(254, 249, 195, 1.0)');
-    grad.addColorStop(0.24, 'rgba(245, 158, 11, 0.62)');
-    grad.addColorStop(0.55, 'rgba(56, 189, 248, 0.14)');
-    grad.addColorStop(1, 'rgba(7, 9, 15, 0.0)');
+    grad.addColorStop(0, channelColor(254, 249, 195, 1.0));
+    grad.addColorStop(0.24, channelColor(245, 158, 11, 0.62));
+    grad.addColorStop(0.55, channelColor(56, 189, 248, 0.14));
+    grad.addColorStop(1, channelColor(7, 9, 15, 0.0));
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 128, 128);
   }
@@ -175,12 +179,33 @@ export default function OrbitalScene3D({
   const canvasMountRef = useRef<HTMLDivElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
 
-  const [finish, setFinish] = useState<MaterialFinish>('obsidian-gold');
-  const [cameraPreset, setCameraPreset] = useState<CameraPreset>('overview');
+  const [finish, setFinish] = useState<MaterialFinish>(() => {
+    const finishes: MaterialFinish[] = ['obsidian-gold', 'brushed-titanium', 'optical-crystal'];
+    return finishes[Math.floor(Math.random() * finishes.length)];
+  });
+  const [cameraPreset, setCameraPreset] = useState<CameraPreset>(() => {
+    const presets: CameraPreset[] = ['overview', 'horizon', 'core'];
+    return presets[Math.floor(Math.random() * presets.length)];
+  });
   const [clusterFilter, setClusterFilter] = useState<ClusterFilter>('all');
   const [explodeFactor, setExplodeFactor] = useState<number>(0);
   const [paused, setPaused] = useState<boolean>(false);
-  const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
+  // Auto-curated showcase: finish, camera and cluster rotate randomly on their own (no control dock).
+  useEffect(() => {
+    if (paused) return undefined;
+    const finishes: MaterialFinish[] = ['obsidian-gold', 'brushed-titanium', 'optical-crystal'];
+    const presets: CameraPreset[] = ['overview', 'horizon', 'core', 'top'];
+    const pick = <T,>(list: T[], current: T): T => {
+      const others = list.filter((item) => item !== current);
+      return others[Math.floor(Math.random() * others.length)] ?? current;
+    };
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      setFinish((cur) => pick(finishes, cur));
+      setCameraPreset((cur) => pick(presets, cur));
+    }, 9000);
+    return () => window.clearInterval(id);
+  }, [paused]);
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
   const [contextLost, setContextLost] = useState<boolean>(false);
   const [useFallback, setUseFallback] = useState(() => !supportsWebGL());
@@ -1653,21 +1678,21 @@ export default function OrbitalScene3D({
 
   if (useFallback) {
     return (
-      <section data-testid="orbital-2d-viewport" aria-label="Repository astrolabe, 2D view" className="cad-frame flex h-[410px] flex-col rounded-2xl border border-[#1E263B] bg-[#07090F] p-4 text-[#F4F5FA] sm:h-[480px] lg:h-[552px]">
-        <h2 className="flex items-center gap-2 font-display text-lg"><Compass className="size-5 text-[#F59E0B]" aria-hidden="true" />Repository Astrolabe · 2D</h2>
-        <p className="mt-1 text-xs text-[#A3A9BF]">WebGL is unavailable. Select a repository to explore its dossier.</p>
+      <section data-testid="orbital-2d-viewport" aria-label="Repository astrolabe, 2D view" className="cad-frame flex h-[410px] flex-col rounded-2xl border border-hairline bg-canvas p-4 text-ink sm:h-[480px] lg:h-[552px]">
+        <h2 className="flex items-center gap-2 font-display text-lg"><Compass className="size-5 text-accent" aria-hidden="true" />Repository Astrolabe · 2D</h2>
+        <p className="mt-1 text-xs text-ink-muted">WebGL is unavailable. Select a repository to explore its dossier.</p>
         <div className="mt-4 grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2" aria-label="Repository nodes">
           {projects.map((project) => (
-            <button key={project.slug} type="button" aria-pressed={project.slug === selectedSlug} onClick={() => onSelectProject(project)} onDoubleClick={() => onOpenDossier(project)} className={`rounded-xl border p-3 text-left transition-colors hover:border-[#F59E0B] focus-visible:outline-2 focus-visible:outline-[#F59E0B] ${project.slug === selectedSlug ? 'border-[#F59E0B] bg-[#F59E0B]/10' : 'border-[#1E263B] bg-[#0D111C]'}`}>
-              <span className="block font-mono text-sm text-[#FCD34D]">◉ {project.name}</span>
-              <span className="mt-1 block text-xs text-[#A3A9BF]">{project.language} · {project.stars} {project.stars === 1 ? 'star' : 'stars'}</span>
+            <button key={project.slug} type="button" aria-pressed={project.slug === selectedSlug} onClick={() => onSelectProject(project)} onDoubleClick={() => onOpenDossier(project)} className={`rounded-xl border p-3 text-left transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent ${project.slug === selectedSlug ? 'border-accent bg-accent/10' : 'border-hairline bg-surface'}`}>
+              <span className="block font-mono text-sm text-accent-soft">◉ {project.name}</span>
+              <span className="mt-1 block text-xs text-ink-muted">{project.language} · {project.stars} {project.stars === 1 ? 'star' : 'stars'}</span>
             </button>
           ))}
-          {projects.length === 0 && <p className="text-sm text-[#A3A9BF]">No repositories to display.</p>}
+          {projects.length === 0 && <p className="text-sm text-ink-muted">No repositories to display.</p>}
         </div>
-        {selectedProject && <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#1E263B] pt-3 text-xs">
+        {selectedProject && <div className="mt-3 flex items-center justify-between gap-2 border-t border-hairline pt-3 text-xs">
           <span className="truncate font-mono">{selectedProject.name}</span>
-          <button type="button" onClick={() => onOpenDossier(selectedProject)} className="shrink-0 rounded-lg border border-[#F59E0B]/50 px-3 py-2 text-[#FCD34D] hover:bg-[#F59E0B]/10">Open dossier</button>
+          <button type="button" onClick={() => onOpenDossier(selectedProject)} className="shrink-0 rounded-lg border border-accent/50 px-3 py-2 text-accent-soft hover:bg-accent/10">Open dossier</button>
         </div>}
       </section>
     );
@@ -1678,19 +1703,19 @@ export default function OrbitalScene3D({
       ref={containerRef}
       data-testid="orbital-3d-viewport"
       data-cluster-filter={clusterFilter}
-      className="cad-frame relative flex h-[410px] w-full max-w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-[#1E263B] bg-[#07090F] shadow-[0_24px_80px_-24px_rgba(245,158,11,0.18)] sm:h-[480px] lg:h-[552px]"
+      className="instrument-bezel cad-frame relative flex h-[410px] w-full max-w-full min-w-0 flex-col overflow-hidden rounded-2xl sm:h-[480px] lg:h-[552px]"
     >
       {/* Isolated WebGL Canvas Mount */}
       <div ref={canvasMountRef} className="absolute inset-0 h-full w-full overflow-hidden" />
 
       {/* WebGL Context Loss Fallback */}
       {contextLost && (
-        <div className="relative z-30 flex h-full w-full flex-col items-center justify-center bg-[#07090F]/95 p-6 text-center">
-          <Compass className="size-8 text-[#F59E0B]" aria-hidden="true" />
-          <p className="mt-3 font-display text-lg font-semibold text-[#F4F5FA]">
+        <div className="relative z-30 flex h-full w-full flex-col items-center justify-center bg-canvas/95 p-6 text-center">
+          <Compass className="size-8 text-accent" aria-hidden="true" />
+          <p className="mt-3 font-display text-lg font-semibold text-ink">
             3D Viewport Paused
           </p>
-          <p className="mt-1 max-w-xs text-xs text-[#A3A9BF]">
+          <p className="mt-1 max-w-xs text-xs text-ink-muted">
             WebGL context is recovering. You can still cycle and inspect every repository below.
           </p>
         </div>
@@ -1713,40 +1738,43 @@ export default function OrbitalScene3D({
           aria-hidden="true"
           className="pointer-events-none absolute left-0 top-0 z-10 flex flex-col items-center opacity-0 transition-opacity duration-200"
         >
-          <div className="flex items-center gap-2 rounded-lg border border-[#F59E0B]/60 bg-[#0D111C]/95 px-2.5 py-1 font-mono text-[11px] text-[#F4F5FA] shadow-lg whitespace-nowrap">
-            <span className="font-semibold text-[#FCD34D]">{selectedProject.name}</span>
-            <span className="text-[#868CA6]">·</span>
-            <span className="text-[#A3A9BF]">{selectedProject.language}</span>
-          </div>
-          <div className="h-3 w-px bg-gradient-to-b from-[#F59E0B] to-transparent" />
+          <span className="flex items-center gap-2 rounded-md border border-accent/60 bg-surface/95 px-2.5 py-1 font-mono text-[11px] text-ink whitespace-nowrap">
+            <span className="font-semibold text-accent-soft">{selectedProject.name}</span>
+            <span className="text-ink-subtle">·</span>
+            <span className="text-ink-muted">{selectedProject.language}</span>
+          </span>
+          <span className="h-3 w-px bg-gradient-to-b from-accent to-transparent" />
         </div>
       )}
 
       {/* Compact Single-Row Top-Edge HUD Strip */}
-      <div className="pointer-events-none relative z-10 flex w-full min-w-0 items-center justify-between gap-2 p-3 sm:px-4">
-        <div className="pointer-events-auto hidden items-center gap-1.5 rounded-lg border border-[#1E263B] bg-[#0D111C]/92 px-2.5 py-1.5 font-mono text-[11px] text-[#A3A9BF] whitespace-nowrap shrink-0 sm:inline-flex">
-          <Compass className="size-3.5 shrink-0 text-[#F59E0B]" aria-hidden="true" />
-          <span className="font-medium text-[#F4F5FA]">Astrolabe</span>
+      <header className="pointer-events-none relative z-10 flex w-full min-w-0 items-center justify-between gap-2 p-3 sm:px-4">
+        <span className="pointer-events-auto hidden items-center gap-1.5 rounded-md border border-hairline bg-surface/92 px-2.5 py-1.5 font-mono text-[11px] text-ink-muted whitespace-nowrap shrink-0 sm:inline-flex">
+          <Compass className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
+          <span className="font-medium text-ink">Astrolabe</span>
           <span aria-hidden="true">·</span>
-          <span className="text-[#FCD34D]">Interactive Orbit</span>
-        </div>
+          <span className="text-accent-soft">Interactive Orbit</span>
+        </span>
 
         {selectedProject && (
-          <div className="pointer-events-auto flex w-full min-w-0 items-center gap-2 rounded-lg border border-[#2D3854] bg-[#0D111C]/95 px-2.5 py-1.5 shadow-xl sm:w-auto sm:max-w-[75%]">
-            <span className="min-w-0 truncate font-mono text-xs font-semibold text-[#F4F5FA]">
+          <nav
+            aria-label="Selected repository quick actions"
+            className="pointer-events-auto flex w-full min-w-0 items-center gap-2 rounded-lg border border-hairline-strong bg-surface/95 px-2.5 py-1.5 sm:w-auto sm:max-w-[75%]"
+          >
+            <span className="min-w-0 truncate font-mono text-xs font-semibold text-ink">
               {selectedProject.name}
             </span>
-            <span className="hidden font-mono text-[11px] text-[#868CA6] whitespace-nowrap shrink-0 md:inline">
+            <span className="hidden font-mono text-[11px] text-ink-subtle whitespace-nowrap shrink-0 md:inline">
               {selectedProject.language}
             </span>
-            <span className="hidden shrink-0 items-center gap-1 font-mono text-xs text-[#FCD34D] tabular-nums sm:inline-flex">
-              <Star className="size-3 text-[#F59E0B]" aria-hidden="true" />
+            <span className="hidden shrink-0 items-center gap-1 font-mono text-xs text-accent-soft tabular-nums sm:inline-flex">
+              <Star className="size-3 text-accent" aria-hidden="true" />
               {selectedProject.stars}
             </span>
             <button
               type="button"
               onClick={() => onOpenDossier(selectedProject)}
-              className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-md bg-[#F59E0B] px-2.5 py-1 text-[11px] font-semibold text-[#07090F] transition-colors hover:bg-[#FCD34D] whitespace-nowrap sm:ml-0"
+              className="press-tactile ml-auto inline-flex shrink-0 items-center gap-1 rounded-md bg-accent px-2.5 py-1 text-[11px] font-semibold text-ink-inverse hover:bg-accent-soft whitespace-nowrap sm:ml-0"
             >
               <Eye className="size-3" aria-hidden="true" />
               Dossier
@@ -1756,177 +1784,15 @@ export default function OrbitalScene3D({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Open ${selectedProject.name} on GitHub`}
-              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#2D3854] bg-[#141A29] px-2 py-1 text-[11px] font-medium text-[#C9CDE0] transition-colors hover:border-[#F59E0B] hover:text-[#F4F5FA] whitespace-nowrap"
+              className="press-tactile inline-flex shrink-0 items-center gap-1 rounded-md border border-hairline-strong bg-surface-raised px-2 py-1 text-[11px] font-medium text-ink-secondary hover:border-accent hover:text-ink whitespace-nowrap"
             >
               <span className="hidden lg:inline">GitHub</span>
               <ExternalLink className="size-3" aria-hidden="true" />
             </a>
-          </div>
+          </nav>
         )}
-      </div>
+      </header>
 
-      {/* Collapsible Bottom 3D Control Dock (wraps cleanly with zero clipping) */}
-      <div className="pointer-events-none relative z-10 mt-auto flex w-full min-w-0 flex-col items-center px-3 pb-3 sm:px-4 sm:pb-3.5">
-        <div className="pointer-events-auto mb-1.5">
-          <button
-            type="button"
-            onClick={() => setDockCollapsed((prev) => !prev)}
-            aria-expanded={!dockCollapsed}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#2D3854] bg-[#0D111C]/95 px-2.5 py-1 font-mono text-[11px] font-medium text-[#C9CDE0] shadow-md transition-colors hover:border-[#F59E0B] hover:text-[#FCD34D] whitespace-nowrap shrink-0"
-          >
-            {dockCollapsed ? (
-              <>
-                <ChevronUp className="size-3.5 text-[#F59E0B]" aria-hidden="true" />
-                Show 3D Controls
-              </>
-            ) : (
-              <>
-                <ChevronDown className="size-3.5 text-[#F59E0B]" aria-hidden="true" />
-                Hide Controls
-              </>
-            )}
-          </button>
-        </div>
-
-        {!dockCollapsed && (
-          <div
-            role="region"
-            aria-label="3D Viewport Controls"
-            className="pointer-events-auto flex w-full max-w-full min-w-0 flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 rounded-xl border border-[#2D3854]/90 bg-[#0D111C]/95 px-2.5 py-2 shadow-2xl"
-          >
-            {/* Camera View Presets */}
-            <div className="flex flex-wrap items-center gap-0.5 rounded-lg border border-[#1E263B] bg-[#07090F] p-0.5">
-              {(
-                [
-                  { id: 'overview', label: 'Overview' },
-                  { id: 'core', label: 'Core' },
-                  { id: 'top', label: 'Top' },
-                  { id: 'horizon', label: 'Horizon' },
-                  { id: 'focus', label: 'Node' },
-                ] as const
-              ).map((cam) => (
-                <button
-                  key={cam.id}
-                  type="button"
-                  onClick={() => setCameraPreset(cam.id)}
-                  className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    cameraPreset === cam.id
-                      ? 'bg-[#1E263B] text-[#FCD34D]'
-                      : 'text-[#868CA6] hover:text-[#F4F5FA]'
-                  }`}
-                >
-                  {cam.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Exploded Assembly Slider */}
-            <div className="flex items-center gap-1.5 shrink-0">
-              <label
-                htmlFor="explode-slider"
-                className="inline-flex items-center gap-1 font-mono text-[11px] text-[#C9CDE0] whitespace-nowrap shrink-0"
-              >
-                <Layers className="size-3 text-[#F59E0B]" aria-hidden="true" />
-                <span>Explode</span>
-              </label>
-              <input
-                id="explode-slider"
-                type="range"
-                min={0}
-                max={100}
-                value={Math.round(explodeFactor * 100)}
-                onChange={(e) => setExplodeFactor(Number(e.target.value) / 100)}
-                aria-label="Exploded view separation"
-                className="h-1.5 w-14 cursor-pointer appearance-none rounded-md bg-[#1E263B] accent-[#F59E0B]"
-              />
-              <span className="w-7 font-mono text-[11px] text-[#868CA6] tabular-nums">
-                {Math.round(explodeFactor * 100)}%
-              </span>
-            </div>
-
-            {/* Material Finish Switcher */}
-            <div className="flex items-center gap-0.5 rounded-lg border border-[#1E263B] bg-[#07090F] p-0.5">
-              {FINISH_OPTIONS.map((mat) => (
-                <button
-                  key={mat.id}
-                  type="button"
-                  onClick={() => setFinish(mat.id)}
-                  className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    finish === mat.id
-                      ? 'bg-[#1E263B] text-[#FCD34D]'
-                      : 'text-[#868CA6] hover:text-[#F4F5FA]'
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="size-2 rounded-full shrink-0"
-                    style={{ backgroundColor: mat.swatch }}
-                  />
-                  {mat.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Domain Cluster Isolation Filter */}
-            <div
-              role="group"
-              aria-label="Filter 3D orbital domain cluster"
-              className="flex flex-wrap items-center gap-0.5 rounded-lg border border-[#1E263B] bg-[#07090F] p-0.5"
-            >
-              {CLUSTER_FILTER_OPTIONS.map((cl) => (
-                <button
-                  key={cl.id}
-                  type="button"
-                  onClick={() => setClusterFilter(cl.id)}
-                  aria-pressed={clusterFilter === cl.id}
-                  className={`rounded-md px-2 py-1 font-mono text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    clusterFilter === cl.id
-                      ? 'bg-[#F59E0B] font-semibold text-[#07090F]'
-                      : 'text-[#868CA6] hover:text-[#F4F5FA]'
-                  }`}
-                >
-                  {cl.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Play/Pause & Reset */}
-            <div className="flex items-center gap-1 shrink-0">
-              <button
-                type="button"
-                onClick={() => setPaused((p) => !p)}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#2D3854] bg-[#141A29] px-2.5 py-1 text-[11px] font-medium text-[#F4F5FA] transition-colors hover:border-[#F59E0B] whitespace-nowrap shrink-0"
-              >
-                {paused ? (
-                  <>
-                    <Play className="size-3 text-[#F59E0B]" aria-hidden="true" />
-                    Resume
-                  </>
-                ) : (
-                  <>
-                    <Pause className="size-3 text-[#F59E0B]" aria-hidden="true" />
-                    Pause
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setCameraPreset('overview');
-                  setClusterFilter('all');
-                  setExplodeFactor(0);
-                  setFinish('obsidian-gold');
-                  setPaused(false);
-                }}
-                aria-label="Reset 3D view"
-                className="inline-flex size-7 items-center justify-center rounded-lg border border-[#2D3854] bg-[#141A29] text-[#C9CDE0] transition-colors hover:border-[#F59E0B] hover:text-[#F4F5FA] shrink-0"
-              >
-                <RotateCcw className="size-3" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
     </div>
   );
 }

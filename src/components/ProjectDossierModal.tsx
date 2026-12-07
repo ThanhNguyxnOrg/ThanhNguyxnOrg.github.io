@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -36,7 +36,9 @@ export default function ProjectDossierModal({
   onClose,
   onFocusIn3D,
 }: ProjectDossierModalProps) {
+  const prefersReducedMotion = useReducedMotion();
   const [copiedClone, setCopiedClone] = useState(false);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const currentIndex = project
     ? projects.findIndex((p) => p.slug === project.slug)
@@ -55,8 +57,18 @@ export default function ProjectDossierModal({
   }, [project?.slug]);
 
   useEffect(() => {
-    if (!project) return;
+    if (!project) {
+      if (previousFocusRef.current) {
+        previousFocusRef.current.focus();
+        previousFocusRef.current = null;
+      }
+      return;
+    }
+    if (!previousFocusRef.current) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
+    }
     const handleKey = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       if (e.key === 'Escape') {
         onClose();
       } else if (e.key === 'ArrowLeft' && prevProject) {
@@ -95,31 +107,31 @@ export default function ProjectDossierModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby="dossier-modal-title"
-          initial={{ opacity: 0 }}
+          initial={prefersReducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#07090F]/82 p-4 backdrop-blur-sm sm:p-6"
+          exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.16 }}
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-canvas/85 p-4 sm:p-6"
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: 14 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 10 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="surface-hairline obsidian-scroll relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-y-auto rounded-2xl border border-[#2D3854]"
+            exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.98, y: 6 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="surface-hairline overlay-elevation obsidian-scroll relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-y-auto rounded-2xl"
           >
             {/* 2px Amber-to-Cyan Top Architectural Accent Strip */}
             <div
               aria-hidden="true"
-              className="h-[2px] w-full shrink-0 bg-gradient-to-r from-[#F59E0B] via-[#FCD34D] to-[#38BDF8]"
+              className="h-[2px] w-full shrink-0 bg-gradient-to-r from-accent via-accent-soft to-signal"
             />
             {/* Top Sticky Header */}
-            <div className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-[#1E263B] bg-[#0D111C]/95 px-6 py-4 backdrop-blur-sm">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#A3A9BF]">
-                <span className="text-[#FCD34D]">{project.category}</span>
+            <div className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-hairline bg-surface/95 px-6 py-4 backdrop-blur-sm">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-ink-muted">
+                <span className="text-accent-soft">{project.category}</span>
                 <span aria-hidden="true">·</span>
                 <span>{project.language}</span>
                 <span aria-hidden="true">·</span>
@@ -135,7 +147,7 @@ export default function ProjectDossierModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close project dossier"
-                className="inline-flex size-9 items-center justify-center rounded-lg border border-[#2D3854] bg-[#141A29] text-[#C9CDE0] transition-colors hover:border-[#F59E0B] hover:text-[#F4F5FA]"
+                className="press-tactile inline-flex size-9 items-center justify-center rounded-lg border border-hairline-strong bg-surface-raised text-ink-secondary hover:border-accent hover:text-ink"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -144,11 +156,11 @@ export default function ProjectDossierModal({
             {/* Visual Banner + Dossier Content with Smooth Prev/Next Keyed Transition */}
             <motion.div
               key={project.slug}
-              initial={{ opacity: 0.25, y: 6 }}
+              initial={prefersReducedMotion ? false : { opacity: 0.25, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
             >
-            <div className="cad-frame relative aspect-[2/1] w-full border-b border-[#1E263B]">
+            <div className="cad-frame relative aspect-[2/1] w-full border-b border-hairline">
               <ProjectArtwork
                 title={project.name}
                 image={project.image}
@@ -167,27 +179,27 @@ export default function ProjectDossierModal({
                 <div>
                   <h2
                     id="dossier-modal-title"
-                    className="font-display text-2xl font-bold tracking-tight text-[#F4F5FA] sm:text-3xl"
+                    className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl"
                   >
                     {project.name}
                   </h2>
-                  <p className="mt-1 font-mono text-xs text-[#868CA6]">
+                  <p className="mt-1 font-mono text-xs text-ink-subtle">
                     ThanhNguyxnOrg/{project.name} · Branch: {project.defaultBranch}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-5 border-l border-[#1E263B] pl-5">
+                <div className="flex items-center gap-5 border-l border-hairline pl-5">
                   <div className="flex flex-col">
-                    <span className="font-mono text-[11px] text-[#868CA6]">Stars</span>
-                    <span className="inline-flex items-center gap-1 font-display text-lg font-bold text-[#F4F5FA] tabular-nums">
-                      <Star className="size-4 text-[#F59E0B]" aria-hidden="true" />
+                    <span className="font-mono text-[11px] text-ink-subtle">Stars</span>
+                    <span className="inline-flex items-center gap-1 font-display text-lg font-bold text-ink tabular-nums">
+                      <Star className="size-4 text-accent" aria-hidden="true" />
                       {project.stars}
                     </span>
                   </div>
                   <div className="flex flex-col">
-                    <span className="font-mono text-[11px] text-[#868CA6]">Forks</span>
-                    <span className="inline-flex items-center gap-1 font-display text-lg font-bold text-[#F4F5FA] tabular-nums">
-                      <GitFork className="size-4 text-[#FCD34D]" aria-hidden="true" />
+                    <span className="font-mono text-[11px] text-ink-subtle">Forks</span>
+                    <span className="inline-flex items-center gap-1 font-display text-lg font-bold text-ink tabular-nums">
+                      <GitFork className="size-4 text-accent-soft" aria-hidden="true" />
                       {project.forks}
                     </span>
                   </div>
@@ -196,23 +208,23 @@ export default function ProjectDossierModal({
 
               {/* Description & Origin Story */}
               <div className="flex flex-col gap-4">
-                <p className="text-base leading-relaxed text-[#F4F5FA]">{project.description}</p>
+                <p className="text-base leading-relaxed text-ink">{project.description}</p>
                 {project.story && (
-                  <div className="border-t border-[#1E263B] pt-4">
-                    <p className="mb-1.5 font-mono text-xs text-[#FCD34D]">
+                  <div className="border-t border-hairline pt-4">
+                    <p className="mb-1.5 font-mono text-xs text-accent-soft">
                       Origin &amp; Evolution Note
                     </p>
-                    <p className="text-sm leading-relaxed text-[#C9CDE0]">{project.story}</p>
+                    <p className="text-sm leading-relaxed text-ink-secondary">{project.story}</p>
                   </div>
                 )}
               </div>
 
               {/* Engineering Evaluation Readout (computed from live telemetry) */}
-              <div className="border-t border-[#1E263B] pt-4">
+              <div className="border-t border-hairline pt-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-                  <span className="text-[#FCD34D]">Engineering Evaluation · {sci.tier}</span>
-                  <span className="text-[#F4F5FA] tabular-nums">
-                    Composite Impact: <strong className="text-[#FCD34D]">{sci.score}</strong>/100
+                  <span className="text-accent-soft">Engineering Evaluation · {sci.tier}</span>
+                  <span className="text-ink tabular-nums">
+                    Composite Impact: <strong className="text-accent-soft">{sci.score}</strong>/100
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -224,12 +236,12 @@ export default function ProjectDossierModal({
                   ].map((metric) => (
                     <div key={metric.label} className="flex flex-col gap-1.5">
                       <div className="flex items-center justify-between font-mono text-[11px]">
-                        <span className="text-[#868CA6]">{metric.label}</span>
-                        <span className="text-[#F4F5FA] tabular-nums">{metric.value}%</span>
+                        <span className="text-ink-subtle">{metric.label}</span>
+                        <span className="text-ink tabular-nums">{metric.value}%</span>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#141A29]">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-raised">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-[#F59E0B] via-[#FCD34D] to-[#38BDF8]"
+                          className="h-full rounded-full bg-gradient-to-r from-accent via-accent-soft to-signal"
                           style={{ width: `${metric.value}%` }}
                         />
                       </div>
@@ -239,24 +251,24 @@ export default function ProjectDossierModal({
               </div>
 
               {/* Quick Git Clone Command */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1E263B] bg-[#07090F] px-3.5 py-2.5">
-                <div className="flex min-w-0 items-center gap-2 font-mono text-xs text-[#C9CDE0]">
-                  <Terminal className="size-3.5 shrink-0 text-[#F59E0B]" aria-hidden="true" />
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-hairline bg-canvas px-3.5 py-2.5">
+                <div className="flex min-w-0 items-center gap-2 font-mono text-xs text-ink-secondary">
+                  <Terminal className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
                   <code className="truncate">{cloneCommand}</code>
                 </div>
                 <button
                   type="button"
                   onClick={handleCopyClone}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#2D3854] bg-[#141A29] px-2.5 py-1 font-mono text-xs text-[#F4F5FA] transition-colors hover:border-[#F59E0B] whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-hairline-strong bg-surface-raised px-2.5 py-1 font-mono text-xs text-ink transition-colors hover:border-accent whitespace-nowrap shrink-0"
                 >
                   {copiedClone ? (
                     <>
-                      <Check className="size-3 text-[#34D399]" aria-hidden="true" />
+                      <Check className="size-3 text-positive" aria-hidden="true" />
                       Copied
                     </>
                   ) : (
                     <>
-                      <Copy className="size-3 text-[#F59E0B]" aria-hidden="true" />
+                      <Copy className="size-3 text-accent" aria-hidden="true" />
                       Copy clone
                     </>
                   )}
@@ -264,40 +276,40 @@ export default function ProjectDossierModal({
               </div>
 
               {/* Verified Metadata Grid */}
-              <div className="grid grid-cols-2 gap-4 border-y border-[#1E263B] py-4 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-4 border-y border-hairline py-4 sm:grid-cols-4">
                 <div className="flex flex-col gap-1">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#868CA6]">
-                    <Code2 className="size-3.5 text-[#F59E0B]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-subtle">
+                    <Code2 className="size-3.5 text-accent" aria-hidden="true" />
                     Primary Stack
                   </span>
-                  <span className="font-mono text-sm font-medium text-[#F4F5FA]">
+                  <span className="font-mono text-sm font-medium text-ink">
                     {project.language}
                   </span>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#868CA6]">
-                    <Scale className="size-3.5 text-[#F59E0B]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-subtle">
+                    <Scale className="size-3.5 text-accent" aria-hidden="true" />
                     License
                   </span>
-                  <span className="font-mono text-sm font-medium text-[#F4F5FA]">
+                  <span className="font-mono text-sm font-medium text-ink">
                     {project.license ?? 'Source Available'}
                   </span>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#868CA6]">
-                    <Calendar className="size-3.5 text-[#F59E0B]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-subtle">
+                    <Calendar className="size-3.5 text-accent" aria-hidden="true" />
                     Created
                   </span>
-                  <span className="font-mono text-sm font-medium text-[#F4F5FA] tabular-nums">
+                  <span className="font-mono text-sm font-medium text-ink tabular-nums">
                     {project.createdAt.slice(0, 10)}
                   </span>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#868CA6]">
-                    <GitBranch className="size-3.5 text-[#F59E0B]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-subtle">
+                    <GitBranch className="size-3.5 text-accent" aria-hidden="true" />
                     Last Pushed
                   </span>
-                  <span className="font-mono text-sm font-medium text-[#F4F5FA] tabular-nums">
+                  <span className="font-mono text-sm font-medium text-ink tabular-nums">
                     {project.pushedAt.slice(0, 10)}
                   </span>
                 </div>
@@ -306,10 +318,10 @@ export default function ProjectDossierModal({
               {/* Topics */}
               {project.topics.length > 0 && (
                 <div className="flex flex-col gap-1.5">
-                  <span className="font-mono text-xs text-[#868CA6]">
+                  <span className="font-mono text-xs text-ink-subtle">
                     Repository Topics ({project.topics.length})
                   </span>
-                  <p className="font-mono text-xs leading-relaxed text-[#A3A9BF]">
+                  <p className="font-mono text-xs leading-relaxed text-ink-muted">
                     {project.topics.join(' · ')}
                   </p>
                 </div>
@@ -322,7 +334,7 @@ export default function ProjectDossierModal({
                     href={project.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#F59E0B] px-4 py-2.5 text-xs font-semibold text-[#07090F] transition-colors hover:bg-[#FCD34D] whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-xs font-semibold text-ink-inverse transition-colors hover:bg-accent-soft whitespace-nowrap shrink-0"
                   >
                     Open GitHub Repository
                     <ExternalLink className="size-3.5" aria-hidden="true" />
@@ -332,10 +344,10 @@ export default function ProjectDossierModal({
                       href={project.demoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-lg border border-[#2D3854] bg-[#141A29] px-4 py-2.5 text-xs font-semibold text-[#F4F5FA] transition-colors hover:border-[#F59E0B] whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-2 rounded-lg border border-hairline-strong bg-surface-raised px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:border-accent whitespace-nowrap shrink-0"
                     >
                       Launch Live Demo
-                      <ArrowUpRight className="size-3.5 text-[#FCD34D]" aria-hidden="true" />
+                      <ArrowUpRight className="size-3.5 text-accent-soft" aria-hidden="true" />
                     </a>
                   )}
                 </div>
@@ -345,9 +357,9 @@ export default function ProjectDossierModal({
                     onFocusIn3D(project);
                     onClose();
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E263B] bg-[#07090F] px-3.5 py-2.5 text-xs font-medium text-[#C9CDE0] transition-colors hover:border-[#F59E0B] hover:text-[#FCD34D] whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-hairline bg-canvas px-3.5 py-2.5 text-xs font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent-soft whitespace-nowrap shrink-0"
                 >
-                  <Compass className="size-3.5 text-[#F59E0B]" aria-hidden="true" />
+                  <Compass className="size-3.5 text-accent" aria-hidden="true" />
                   Focus in 3D Astrolabe
                 </button>
               </div>
@@ -356,22 +368,22 @@ export default function ProjectDossierModal({
 
             {/* Seamless Previous / Next Project Navigation Footer */}
             {prevProject && nextProject && (
-              <div className="flex items-center justify-between gap-4 border-t border-[#1E263B] bg-[#090D16] px-6 py-3.5">
+              <div className="flex items-center justify-between gap-4 border-t border-hairline bg-canvas-subtle px-6 py-3.5">
                 <button
                   type="button"
                   onClick={() => onSelectProject(prevProject)}
-                  className="inline-flex min-w-0 items-center gap-2 font-mono text-xs text-[#A3A9BF] transition-colors hover:text-[#FCD34D]"
+                  className="inline-flex min-w-0 items-center gap-2 font-mono text-xs text-ink-muted transition-colors hover:text-accent-soft"
                 >
                   <ArrowLeft className="size-3.5 shrink-0" aria-hidden="true" />
                   <span className="truncate">Prev: {prevProject.name}</span>
                 </button>
-                <span className="hidden font-mono text-[11px] text-[#868CA6] tabular-nums sm:inline">
+                <span className="hidden font-mono text-[11px] text-ink-subtle tabular-nums sm:inline">
                   {currentIndex + 1} / {projects.length}
                 </span>
                 <button
                   type="button"
                   onClick={() => onSelectProject(nextProject)}
-                  className="inline-flex min-w-0 items-center gap-2 font-mono text-xs text-[#A3A9BF] transition-colors hover:text-[#FCD34D]"
+                  className="inline-flex min-w-0 items-center gap-2 font-mono text-xs text-ink-muted transition-colors hover:text-accent-soft"
                 >
                   <span className="truncate">Next: {nextProject.name}</span>
                   <ArrowRight className="size-3.5 shrink-0" aria-hidden="true" />
