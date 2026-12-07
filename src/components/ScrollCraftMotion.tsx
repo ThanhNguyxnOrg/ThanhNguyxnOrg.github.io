@@ -11,7 +11,6 @@ import {
 import {
   motion,
   useInView,
-  useMotionTemplate,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -295,37 +294,40 @@ export function ScrollCraftPeakChapter({
     offset: ['start start', 'end end'],
   });
 
-  const smoothP = useSpring(scrollYProgress, {
-    stiffness: 170,
-    damping: 30,
-    restDelta: 0.001,
-  });
-
-  // Beat 1 (greet at p=0 -> plateau -> fade out 0.28..0.40)
-  const beat1Opacity = useTransform(smoothP, [0, 0.28, 0.4], [1, 1, 0]);
-  const beat1Y = useTransform(smoothP, [0, 0.28, 0.4], [0, 0, -20]);
+  // Direct 1:1 GPU-composited transforms (zero spring catch-up lag)
+  // Beat 1 (greet at p=0 -> plateau -> crossfade out 0.28..0.38)
+  const beat1Opacity = useTransform(scrollYProgress, [0, 0.28, 0.38], [1, 1, 0]);
+  const beat1Y = useTransform(scrollYProgress, [0, 0.28, 0.38], [0, 0, -16]);
 
   // 3D Fanned Deck parallax inside Beat 1
-  const backCardX = useTransform(smoothP, [0, 0.34], [-18, -52]);
-  const backCardRotate = useTransform(smoothP, [0, 0.34], [-3, -7]);
-  const rightCardX = useTransform(smoothP, [0, 0.34], [18, 52]);
-  const rightCardRotate = useTransform(smoothP, [0, 0.34], [3, 7]);
-  const leadDeckScale = useTransform(smoothP, [0, 0.32], [1, 1.03]);
+  const backCardX = useTransform(scrollYProgress, [0, 0.34], [-18, -46]);
+  const backCardRotate = useTransform(scrollYProgress, [0, 0.34], [-3, -6]);
+  const rightCardX = useTransform(scrollYProgress, [0, 0.34], [18, 46]);
+  const rightCardRotate = useTransform(scrollYProgress, [0, 0.34], [3, 6]);
+  const leadDeckScale = useTransform(scrollYProgress, [0, 0.32], [1, 1.025]);
 
-  // Beat 2 (fade in 0.30..0.42 -> plateau -> fade out 0.64..0.76)
-  const beat2Opacity = useTransform(smoothP, [0.3, 0.42, 0.64, 0.76], [0, 1, 1, 0]);
-  const beat2Y = useTransform(smoothP, [0.3, 0.42, 0.64, 0.76], [20, 0, 0, -20]);
-  const wipeRight = useTransform(smoothP, [0.32, 0.45], [100, 0]);
-  const telemetryClip = useMotionTemplate`inset(0% ${wipeRight}% 0% 0%)`;
+  // Beat 2 (crossfade in 0.30..0.40 -> plateau -> crossfade out 0.64..0.74)
+  const beat2Opacity = useTransform(scrollYProgress, [0.3, 0.4, 0.64, 0.74], [0, 1, 1, 0]);
+  const beat2Y = useTransform(scrollYProgress, [0.3, 0.4, 0.64, 0.74], [16, 0, 0, -16]);
+  const beat2Scale = useTransform(scrollYProgress, [0.3, 0.42], [0.97, 1]);
 
-  // Beat 3 (fade in 0.66..0.78 -> hold cleanly to 1.0)
-  const beat3Opacity = useTransform(smoothP, [0.66, 0.78, 1], [0, 1, 1]);
-  const beat3Y = useTransform(smoothP, [0.66, 0.78, 1], [20, 0, 0]);
+  // Beat 3 (crossfade in 0.66..0.76 -> hold cleanly to 1.0)
+  const beat3Opacity = useTransform(scrollYProgress, [0.66, 0.76, 1], [0, 1, 1]);
+  const beat3Y = useTransform(scrollYProgress, [0.66, 0.76, 1], [16, 0, 0]);
 
   // Progress bars for the 3 chapters
-  const bar1Scale = useTransform(smoothP, [0, 0.36], [0.15, 1]);
-  const bar2Scale = useTransform(smoothP, [0.32, 0.68], [0, 1]);
-  const bar3Scale = useTransform(smoothP, [0.66, 1], [0, 1]);
+  const bar1Scale = useTransform(scrollYProgress, [0, 0.36], [0.2, 1]);
+  const bar2Scale = useTransform(scrollYProgress, [0.32, 0.68], [0, 1]);
+  const bar3Scale = useTransform(scrollYProgress, [0.66, 1], [0, 1]);
+
+  const jumpToBeat = (fraction: number) => {
+    const el = stageRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const docTop = window.scrollY + rect.top;
+    const travel = Math.max(1, el.offsetHeight - window.innerHeight);
+    window.scrollTo({ top: Math.round(docTop + travel * fraction), behavior: 'smooth' });
+  };
 
   const topLangs = languageStats.slice(0, 6);
   const safeTotal = Math.max(1, projects.length);
@@ -373,9 +375,9 @@ export function ScrollCraftPeakChapter({
     <section
       ref={stageRef}
       aria-label="Scroll-driven engineering observatory"
-      className="relative h-[220vh] border-b border-hairline bg-canvas"
+      className="relative h-[175vh] border-b border-hairline bg-canvas"
     >
-      <div className="sticky top-16 flex h-[calc(100svh-4rem)] max-h-[820px] min-h-[500px] w-full items-center overflow-hidden py-6">
+      <div className="sticky top-16 flex h-[calc(100svh-4rem)] max-h-[800px] min-h-[500px] w-full items-center overflow-hidden py-6">
         {/* Background Atmospheric Radial Light */}
         <div
           aria-hidden="true"
@@ -387,13 +389,13 @@ export function ScrollCraftPeakChapter({
         />
 
         <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-12 items-center gap-10 px-10">
-          {/* Left 5 Columns: Narrative Beats + Anchored Progress Rail (never clips on short screens) */}
+          {/* Left 5 Columns: Narrative Beats + Clickable Progress Rail */}
           <div className="col-span-5 flex flex-col justify-between gap-8">
             <div className="relative min-h-[260px]">
               {/* Beat 01 — Greet at p=0 */}
               <motion.div
                 style={{ opacity: beat1Opacity, y: beat1Y }}
-                className="absolute inset-0 flex flex-col justify-center"
+                className="absolute inset-0 flex flex-col justify-center will-change-transform"
               >
                 <p className="font-mono text-xs uppercase tracking-widest text-accent-soft">
                   Observatory · Beat 01
@@ -411,7 +413,7 @@ export function ScrollCraftPeakChapter({
               {/* Beat 02 — Polyglot Craft */}
               <motion.div
                 style={{ opacity: beat2Opacity, y: beat2Y }}
-                className="pointer-events-none absolute inset-0 flex flex-col justify-center"
+                className="pointer-events-none absolute inset-0 flex flex-col justify-center will-change-transform"
               >
                 <p className="font-mono text-xs uppercase tracking-widest text-signal">
                   Polyglot Craft · Beat 02
@@ -429,7 +431,7 @@ export function ScrollCraftPeakChapter({
               {/* Beat 03 — Verifiable Delivery Resolution */}
               <motion.div
                 style={{ opacity: beat3Opacity, y: beat3Y }}
-                className="absolute inset-0 flex flex-col justify-center"
+                className="absolute inset-0 flex flex-col justify-center will-change-transform"
               >
                 <p className="font-mono text-xs uppercase tracking-widest text-positive">
                   Verified Telemetry · Beat 03
@@ -455,30 +457,42 @@ export function ScrollCraftPeakChapter({
               </motion.div>
             </div>
 
-            {/* Anchored 3-Beat Scroll Chapter Rail (always visible inside viewport) */}
+            {/* Interactive 3-Beat Scroll Chapter Rail */}
             <div className="grid max-w-sm grid-cols-3 gap-3 border-t border-hairline pt-4 font-mono text-[10px] text-ink-subtle">
-              <div>
+              <button
+                type="button"
+                onClick={() => jumpToBeat(0.05)}
+                className="text-left transition-colors hover:text-ink"
+              >
                 <div className="h-[2px] w-full overflow-hidden bg-hairline">
                   <motion.div style={{ scaleX: bar1Scale }} className="h-full origin-left bg-accent" />
                 </div>
                 <span className="mt-1.5 block">01 · Flagships</span>
-              </div>
-              <div>
+              </button>
+              <button
+                type="button"
+                onClick={() => jumpToBeat(0.5)}
+                className="text-left transition-colors hover:text-ink"
+              >
                 <div className="h-[2px] w-full overflow-hidden bg-hairline">
                   <motion.div style={{ scaleX: bar2Scale }} className="h-full origin-left bg-signal" />
                 </div>
                 <span className="mt-1.5 block">02 · Polyglot</span>
-              </div>
-              <div>
+              </button>
+              <button
+                type="button"
+                onClick={() => jumpToBeat(0.92)}
+                className="text-left transition-colors hover:text-ink"
+              >
                 <div className="h-[2px] w-full overflow-hidden bg-hairline">
                   <motion.div style={{ scaleX: bar3Scale }} className="h-full origin-left bg-positive" />
                 </div>
                 <span className="mt-1.5 block">03 · Live Demos</span>
-              </div>
+              </button>
             </div>
           </div>
 
-          {/* Right 7 Columns: Real Visual Specimen Stage (Flagship Deck -> Telemetry Matrix -> Live Demos) */}
+          {/* Right 7 Columns: Real Visual Specimen Stage */}
           <div className="relative col-span-7 h-[370px] xl:h-[410px]">
             {/* Visual Stage 1: 3D Fanned Flagship Artwork Deck */}
             <motion.div
@@ -556,10 +570,10 @@ export function ScrollCraftPeakChapter({
               )}
             </motion.div>
 
-            {/* Visual Stage 2: Scroll-Scrubbed Clip-Path Polyglot & Cluster Matrix */}
+            {/* Visual Stage 2: Pure GPU-Composited Polyglot & Cluster Matrix */}
             <motion.div
-              style={{ opacity: beat2Opacity, clipPath: telemetryClip }}
-              className="pointer-events-none absolute inset-0 flex items-center"
+              style={{ opacity: beat2Opacity, y: beat2Y, scale: beat2Scale }}
+              className="pointer-events-none absolute inset-0 flex items-center will-change-transform"
             >
               <div className="surface-hairline cad-frame flex w-full flex-col gap-5 rounded-xl border border-hairline-strong p-6">
                 <div className="flex items-center justify-between border-b border-hairline pb-3 font-mono text-xs">

@@ -265,7 +265,6 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen w-full overflow-x-clip bg-canvas text-ink">
-      <div aria-hidden="true" className="sc-grain" />
       <a href="#main-content" className="skip-to-main">
         Skip to main content
       </a>
@@ -472,12 +471,7 @@ export default function App() {
       </header>
 
       <main id="main-content">
-        <motion.div
-          key={activePage}
-          initial={prefersReducedMotion ? false : { opacity: 0.25, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: prefersReducedMotion ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] }}
-        >
+        <div key={activePage}>
         {activePage === 'overview' && (
           <>
         {/* HERO SECTION: Mode 4 Asymmetric Specimen + Multi-Plane Scroll Depth */}
@@ -933,7 +927,7 @@ export default function App() {
             onOpenArchive={() => navigateToPage('archive')}
           />
         )}
-        </motion.div>
+        </div>
       </main>
 
       <div aria-hidden="true" className="hairline-divider-glow" />
