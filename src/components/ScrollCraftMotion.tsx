@@ -27,7 +27,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
-  Shuffle,
   Star,
 } from 'lucide-react';
 import type { OrgProject } from '../data/orgData';
@@ -281,7 +280,7 @@ export function ScrollCraftPeakChapter({
   const prefersReduced = useReducedMotion();
   const stageRef = useRef<HTMLElement>(null);
 
-  const [shuffleSeed, setShuffleSeed] = useState<number>(() =>
+  const [shuffleSeed] = useState<number>(() =>
     Math.floor(Math.random() * 1_000_000) + 1,
   );
   const [activeIndex, setActiveIndex] = useState<number>(0);
@@ -333,12 +332,6 @@ export function ScrollCraftPeakChapter({
   const rightCardX = useTransform(scrollYProgress, [0, 1], [18, 42]);
   const rightCardRotate = useTransform(scrollYProgress, [0, 1], [3, 6]);
   const leadScale = useTransform(scrollYProgress, [0.1, 0.5, 0.9], [0.97, 1.02, 0.98]);
-
-  const handleShuffleDeck = () => {
-    setShuffleSeed((prev) => (prev + Math.floor(Math.random() * 9973) + 17) % 1_000_000);
-    setActiveIndex(0);
-    setManualOverride(true);
-  };
 
   const selectIndex = (idx: number) => {
     setActiveIndex(((idx % deckLen) + deckLen) % deckLen);
@@ -416,6 +409,12 @@ export function ScrollCraftPeakChapter({
                   {currentRepo.blurb}
                 </p>
 
+                {currentRepo.topics.length > 0 && (
+                  <p className="mt-3 font-mono text-[11px] text-ink-subtle">
+                    {currentRepo.topics.slice(0, 4).join(' · ')}
+                  </p>
+                )}
+
                 <div className="mt-5 flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
@@ -423,9 +422,9 @@ export function ScrollCraftPeakChapter({
                     className="press-tactile inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-ink-inverse hover:bg-accent-soft"
                   >
                     <Eye className="size-3.5" aria-hidden="true" />
-                    Inspect Dossier
+                    View Dossier
                   </button>
-                  {currentRepo.demoUrl && (
+                  {currentRepo.demoUrl ? (
                     <a
                       href={currentRepo.demoUrl}
                       target="_blank"
@@ -435,15 +434,17 @@ export function ScrollCraftPeakChapter({
                       Live Demo
                       <ArrowUpRight className="size-3.5 text-accent" aria-hidden="true" />
                     </a>
+                  ) : (
+                    <a
+                      href={currentRepo.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="press-tactile inline-flex items-center gap-1.5 rounded-lg border border-hairline-strong bg-surface px-3.5 py-2 font-mono text-xs font-medium text-ink-secondary hover:border-accent hover:text-ink"
+                    >
+                      GitHub Repo
+                      <ArrowUpRight className="size-3.5 text-accent" aria-hidden="true" />
+                    </a>
                   )}
-                  <button
-                    type="button"
-                    onClick={handleShuffleDeck}
-                    className="press-tactile inline-flex items-center gap-1.5 rounded-lg border border-hairline-strong bg-surface px-3.5 py-2 font-mono text-xs font-medium text-ink-secondary hover:border-accent hover:text-accent-soft"
-                  >
-                    <Shuffle className="size-3.5 text-accent" aria-hidden="true" />
-                    Shuffle {projects.length}
-                  </button>
                 </div>
               </motion.div>
             </AnimatePresence>
@@ -588,9 +589,11 @@ export function ScrollCraftPeakChapter({
                     {currentRepo.category} · {currentRepo.language}
                   </p>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-accent px-2.5 py-1 font-mono text-[11px] font-semibold text-ink-inverse">
-                  <Eye className="size-3" aria-hidden="true" />
-                  Inspect
+                <span
+                  aria-hidden="true"
+                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-hairline-strong bg-surface-raised text-ink-muted transition-colors group-hover:border-accent group-hover:text-accent-soft"
+                >
+                  <ArrowUpRight className="size-3.5" />
                 </span>
               </div>
             </motion.button>
@@ -603,7 +606,7 @@ export function ScrollCraftPeakChapter({
 
 /**
  * Scroll-velocity reactive dual-row kinetic marquee (scroll-craft devices.md §10).
- * Glides continuously and accelerates with scroll velocity; pauses on hover; opens Dossier on click.
+ * Glides continuously while in view and accelerates with scroll velocity; pauses on hover.
  */
 function VelocityRow({
   items,
@@ -615,6 +618,8 @@ function VelocityRow({
   onSelect: (project: OrgProject) => void;
 }) {
   const prefersReduced = useReducedMotion();
+  const rowRef = useRef<HTMLDivElement>(null);
+  const isRowInView = useInView(rowRef, { amount: 0.05 });
   const [hovered, setHovered] = useState(false);
   const baseX = useMotionValue(0);
   const { scrollY } = useScroll();
@@ -623,7 +628,7 @@ function VelocityRow({
   const velocityFactor = useTransform(smoothVelocity, [0, 1200], [0, 3.2], { clamp: false });
 
   useAnimationFrame((_, delta) => {
-    if (prefersReduced || hovered) return;
+    if (prefersReduced || hovered || !isRowInView) return;
     const clampedDelta = Math.min(delta, 40);
     const boost = Math.min(Math.abs(velocityFactor.get()), 4);
     const direction = baseVelocity >= 0 ? 1 : -1;
@@ -658,6 +663,7 @@ function VelocityRow({
 
   return (
     <div
+      ref={rowRef}
       className="relative flex overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}

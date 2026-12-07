@@ -111,7 +111,7 @@ export default function ProjectDossierModal({
           animate={{ opacity: 1 }}
           exit={prefersReducedMotion ? undefined : { opacity: 0 }}
           transition={{ duration: prefersReducedMotion ? 0 : 0.16 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/82 p-4 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-canvas/85 p-4 sm:p-6"
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}

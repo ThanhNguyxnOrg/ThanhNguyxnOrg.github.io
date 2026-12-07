@@ -323,15 +323,8 @@ export function ProjectArtwork({
           loading="eager"
           decoding="async"
           referrerPolicy="no-referrer"
-          onLoad={(e) => {
-            e.currentTarget.style.opacity = '1';
-          }}
-          onError={(e) => {
-            e.currentTarget.style.opacity = '0';
-            setImgIndex((prev) => prev + 1);
-          }}
-          style={{ opacity: 0 }}
-          className={`relative z-10 h-full w-full transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/tilt:scale-[1.03] ${
+          onError={() => setImgIndex((prev) => prev + 1)}
+          className={`relative z-10 h-full w-full transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/tilt:scale-[1.03] ${
             compact ? 'object-contain p-2' : 'object-cover'
           }`}
         />
