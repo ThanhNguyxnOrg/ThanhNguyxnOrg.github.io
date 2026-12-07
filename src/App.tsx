@@ -200,16 +200,17 @@ export default function App() {
   // Warm the HTTP cache for every banner and logo so cards, deck and modals paint instantly.
   useEffect(() => {
     const urls = activeProjects.flatMap((proj) => [proj.image, proj.logo]).filter((u): u is string => Boolean(u));
-    const warm = () => {
-      urls.forEach((url) => {
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = url;
-      });
+    // Hold references so decoded bitmaps stay in memory for instant paints.
+    const held = urls.map((url) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+      void img.decode?.().catch(() => undefined);
+      return img;
+    });
+    return () => {
+      held.length = 0;
     };
-    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
-    if (w.requestIdleCallback) w.requestIdleCallback(warm);
-    else window.setTimeout(warm, 300);
   }, [activeProjects]);
 
   const topFooterFlagships = [...activeProjects]

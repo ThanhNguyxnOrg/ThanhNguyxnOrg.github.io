@@ -238,6 +238,8 @@ export function ProjectArtwork({
 
   return (
     <div
+      role="img"
+      aria-label={`${title} project preview`}
       className={`group/art relative overflow-hidden bg-canvas-subtle ${className}`}
     >
       {/* Procedural Architectural SVG Fallback / Underlay */}
@@ -317,7 +319,7 @@ export function ProjectArtwork({
       {activeImage && (
         <img
           src={activeImage}
-          alt={`${title} project preview`}
+          alt=""
           loading="eager"
           decoding="async"
           fetchPriority="high"
