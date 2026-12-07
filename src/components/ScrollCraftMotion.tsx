@@ -296,6 +296,17 @@ export function ScrollCraftPeakChapter({
 
   const deckLen = Math.max(1, deck.length);
 
+  // Preload all 6 randomized deck images so scroll-driven flips are 0ms instant
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    deck.forEach((repo) => {
+      if (repo.image) {
+        const img = new window.Image();
+        img.src = repo.image;
+      }
+    });
+  }, [deck]);
+
   const { scrollYProgress } = useScroll({
     target: stageRef,
     offset: ['start 85%', 'end 15%'],
@@ -512,7 +523,7 @@ export function ScrollCraftPeakChapter({
               style={prefersReduced ? undefined : { x: leftCardX, rotate: leftCardRotate }}
               className="surface-hairline hidden sm:block absolute left-2 top-6 w-[60%] overflow-hidden rounded-xl border border-hairline opacity-65 transition-opacity hover:opacity-90 will-change-transform"
             >
-              <div className="aspect-[16/9] w-full">
+              <div className="aspect-[2/1] w-full">
                 <ProjectArtwork
                   title={prevRepo.name}
                   image={prevRepo.image}
@@ -533,7 +544,7 @@ export function ScrollCraftPeakChapter({
               style={prefersReduced ? undefined : { x: rightCardX, rotate: rightCardRotate }}
               className="surface-hairline hidden sm:block absolute right-2 bottom-6 w-[60%] overflow-hidden rounded-xl border border-hairline opacity-65 transition-opacity hover:opacity-90 will-change-transform"
             >
-              <div className="aspect-[16/9] w-full">
+              <div className="aspect-[2/1] w-full">
                 <ProjectArtwork
                   title={nextRepo.name}
                   image={nextRepo.image}
@@ -558,7 +569,7 @@ export function ScrollCraftPeakChapter({
               style={prefersReduced ? undefined : { scale: leadScale }}
               className="surface-hairline overlay-elevation cad-frame group relative z-10 w-full max-w-[540px] overflow-hidden rounded-xl text-left will-change-transform sm:w-[78%]"
             >
-              <div className="media-inset-ring relative aspect-[16/9] w-full overflow-hidden border-b border-hairline">
+              <div className="media-inset-ring relative aspect-[2/1] w-full overflow-hidden border-b border-hairline">
                 <ProjectArtwork
                   title={currentRepo.name}
                   image={currentRepo.image}

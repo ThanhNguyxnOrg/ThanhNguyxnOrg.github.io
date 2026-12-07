@@ -509,7 +509,7 @@ export default function App() {
                     </span>
                   ) : (
                     <img
-                      src="/logo.png"
+                      src="/logo.webp"
                       alt="ThanhNguyxnOrg emblem"
                       width={28}
                       height={21}
@@ -965,7 +965,7 @@ export default function App() {
             <div className="flex flex-col gap-4 lg:col-span-5">
               <div className="flex items-center gap-3">
                 <img
-                  src="/logo.png"
+                  src="/logo.webp"
                   alt=""
                   width={36}
                   height={27}

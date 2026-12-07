@@ -99,21 +99,16 @@ export default function FeaturedSection({
           <InteractiveCard3D maxTilt={3.5}>
             <SpotlightSurface className="rounded-xl">
             <article className="surface-hairline cell-top-beam grid overflow-hidden rounded-xl border border-hairline-strong/85 lg:grid-cols-12 lg:items-stretch">
-              <div className="media-inset-ring relative aspect-[2/1] overflow-hidden border-b border-hairline lg:col-span-7 lg:aspect-auto lg:min-h-[360px] lg:border-b-0 lg:border-r">
-                <motion.div
-                  style={prefersReducedMotion ? undefined : { scale: leadArtScale }}
-                  className="h-full w-full will-change-transform"
-                >
-                  <ProjectArtwork
-                    title={lead.name}
-                    image={lead.image}
-                    logo={lead.logo}
-                    logoBare={lead.logoBare}
-                    pattern={lead.pattern}
-                    accent={lead.accent}
-                    className="h-full w-full"
-                  />
-                </motion.div>
+              <div className="media-inset-ring relative aspect-[2/1] overflow-hidden border-b border-hairline bg-canvas lg:col-span-7 lg:self-center lg:border-b-0 lg:border-r">
+                <ProjectArtwork
+                  title={lead.name}
+                  image={lead.image}
+                  logo={lead.logo}
+                  logoBare={lead.logoBare}
+                  pattern={lead.pattern}
+                  accent={lead.accent}
+                  className="h-full w-full"
+                />
               </div>
 
               <div className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:col-span-5">
