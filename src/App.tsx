@@ -51,6 +51,7 @@ import {
   MagneticLink,
   ScrollCraftPeakChapter,
   ScrollProgressBar,
+  ScrollVelocityMarquee,
 } from './components/ScrollCraftMotion';
 
 const LANG_SHORT_MAP: Record<string, string> = {
@@ -693,13 +694,19 @@ export default function App() {
           </div>
         </section>
 
-        {/* THE ONE ENGINEERED PEAK: 100svh Scroll-Scrubbed Observatory Chapter */}
+        {/* THE ONE ENGINEERED PEAK: Scroll-Driven Scrollytelling Observatory Chapter */}
         <ScrollCraftPeakChapter
           projects={activeProjects}
           languageStats={liveLanguageStats}
           totalStars={syncState.totals.stars}
           totalDownloads={syncState.totals.downloads30d}
           onOpenArchive={() => navigateToPage('archive')}
+          onInspectDossier={(proj) => setDossierProject(proj)}
+        />
+
+        {/* Velocity-Reactive Dual-Row Repository Stream */}
+        <ScrollVelocityMarquee
+          projects={activeProjects}
           onInspectDossier={(proj) => setDossierProject(proj)}
         />
 

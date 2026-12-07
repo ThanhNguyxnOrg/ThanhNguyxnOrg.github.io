@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion, useScroll } from 'motion/react';
 import { ArrowUpRight, Compass, ExternalLink, Eye, GitBranch, Layers } from 'lucide-react';
 import {
   MIGRATION_DOC,
@@ -34,6 +34,11 @@ export default function JourneyAndStackSection({
   mode = 'all',
 }: JourneyAndStackSectionProps) {
   const prefersReducedMotion = useReducedMotion();
+  const principlesRef = useRef<HTMLElement>(null);
+  const { scrollYProgress: principlesProgress } = useScroll({
+    target: principlesRef,
+    offset: ['start 85%', 'end 35%'],
+  });
   const [activeStopIndex, setActiveStopIndex] = useState<number>(TIMELINE_STOPS.length - 1);
   const [activeRepoSubIndex, setActiveRepoSubIndex] = useState<number>(0);
   const [activeDocTab, setActiveDocTab] = useState<'stack' | 'migration'>('stack');
@@ -70,6 +75,7 @@ export default function JourneyAndStackSection({
 
           {/* SECTION 2: Principles of the Practice (Mode 2 Seamless Hairline Architectural Grid) */}
           <section
+            ref={principlesRef}
             id="principles"
             aria-labelledby="principles-heading"
             className="relative scroll-mt-24 overflow-hidden bg-canvas-subtle py-20 md:py-24"
@@ -96,8 +102,19 @@ export default function JourneyAndStackSection({
                 </span>
               </div>
 
+              {/* Scroll-Scrubbed Telemetry Spine */}
+              <div
+                aria-hidden="true"
+                className="mt-10 h-[2px] w-full overflow-hidden rounded-full bg-hairline"
+              >
+                <motion.div
+                  style={{ scaleX: prefersReducedMotion ? 1 : principlesProgress }}
+                  className="h-full origin-left bg-gradient-to-r from-accent via-accent-soft to-signal will-change-transform"
+                />
+              </div>
+
               {/* Unified 4-Column Hairline Architectural Grid */}
-              <ol className="mt-12 grid overflow-hidden rounded-xl border border-hairline bg-canvas-subtle sm:grid-cols-2 lg:grid-cols-4">
+              <ol className="mt-6 grid overflow-hidden rounded-xl border border-hairline bg-canvas-subtle sm:grid-cols-2 lg:grid-cols-4">
                 {ORG_PRINCIPLES.map((item, idx) => (
                   <motion.li
                     key={item.index}
