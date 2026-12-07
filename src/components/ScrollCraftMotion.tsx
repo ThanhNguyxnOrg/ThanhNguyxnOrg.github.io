@@ -14,6 +14,7 @@ import {
   useAnimationFrame,
   useInView,
   useMotionValue,
+  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -26,15 +27,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
-  Layers,
   Shuffle,
   Star,
 } from 'lucide-react';
 import type { OrgProject } from '../data/orgData';
-import {
-  groupProjectsByCluster,
-  type LanguageStat,
-} from '../utils/projectLogic';
+import type { LanguageStat } from '../utils/projectLogic';
 import { ProjectArtwork } from './InteractiveCard3D';
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.23, 1, 0.32, 1];
@@ -261,17 +258,16 @@ export function MagneticLink({
 }
 
 /**
- * THE ONE ENGINEERED PEAK (scroll-craft feel.md §2 + devices.md §2 pin & §4 reveal).
- * Desktop (>= 1024px & motion-safe): 220vh scroll-scrubbed sticky Observatory stage
- * displaying REAL flagship brand artwork in a 3D fanned deck (Beat 01), morphing via
- * clip-path into a live polyglot & cluster telemetry console (Beat 02), and resolving
- * into interactive live-demo launches (Beat 03). Fits cleanly down to 560px viewport height.
+ * THE ONE ENGINEERED PEAK: Zero-Sticky, Zero-Void Scroll-Driven 3D Repo Deck.
+ * Draws 6 randomized repositories from the full live catalog on every visit (plus Shuffle).
+ * Scrolling through the section smoothly cycles the active repo in sync with the 3D fanned
+ * deck and left editorial specimen — zero `position: sticky` traps and zero blank voids.
  */
 export function ScrollCraftPeakChapter({
   projects,
-  languageStats,
-  totalStars,
-  totalDownloads,
+  languageStats: _languageStats,
+  totalStars: _totalStars,
+  totalDownloads: _totalDownloads,
   onOpenArchive,
   onInspectDossier,
 }: {
@@ -283,536 +279,304 @@ export function ScrollCraftPeakChapter({
   onInspectDossier: (project: OrgProject) => void;
 }) {
   const prefersReduced = useReducedMotion();
-  const stageRef = useRef<HTMLDivElement>(null);
-  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
-  );
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const sync = () => setIsDesktop(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
+  const stageRef = useRef<HTMLElement>(null);
 
   const [shuffleSeed, setShuffleSeed] = useState<number>(() =>
     Math.floor(Math.random() * 1_000_000) + 1,
   );
+  const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [manualOverride, setManualOverride] = useState<boolean>(false);
+
+  const deck = useMemo(() => {
+    const clean = projects.filter((p) => p.slug !== 'thanhnguyxnorg.github.io');
+    const withVisuals = clean.filter((p) => Boolean(p.image));
+    const pool = withVisuals.length >= 6 ? withVisuals : clean.length > 0 ? clean : projects;
+    return shuffleWithSeed(pool, shuffleSeed).slice(0, Math.min(6, pool.length));
+  }, [projects, shuffleSeed]);
+
+  const deckLen = Math.max(1, deck.length);
+
+  const { scrollYProgress } = useScroll({
+    target: stageRef,
+    offset: ['start 85%', 'end 15%'],
+  });
+
+  // Scroll drives repo switching automatically as you glide through the section
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    if (prefersReduced || manualOverride || deckLen <= 1) return;
+    const clamped = Math.max(0, Math.min(0.999, (v - 0.1) / 0.8));
+    const nextIdx = Math.min(deckLen - 1, Math.floor(clamped * deckLen));
+    setActiveIndex((prev) => (prev === nextIdx ? prev : nextIdx));
+  });
+
+  // Reset manual override once user scrolls outside the section so scroll-driving resumes naturally
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    if (manualOverride && (v <= 0.02 || v >= 0.98)) {
+      setManualOverride(false);
+    }
+  });
+
+  // Continuous GPU scroll-linked 3D fan spread
+  const leftCardX = useTransform(scrollYProgress, [0, 1], [-18, -42]);
+  const leftCardRotate = useTransform(scrollYProgress, [0, 1], [-3, -6]);
+  const rightCardX = useTransform(scrollYProgress, [0, 1], [18, 42]);
+  const rightCardRotate = useTransform(scrollYProgress, [0, 1], [3, 6]);
+  const leadScale = useTransform(scrollYProgress, [0.1, 0.5, 0.9], [0.97, 1.02, 0.98]);
 
   const handleShuffleDeck = () => {
     setShuffleSeed((prev) => (prev + Math.floor(Math.random() * 9973) + 17) % 1_000_000);
+    setActiveIndex(0);
+    setManualOverride(true);
   };
 
-  const beat0Ref = useRef<HTMLDivElement>(null);
-  const beat1Ref = useRef<HTMLDivElement>(null);
-  const beat2Ref = useRef<HTMLDivElement>(null);
-
-  const featuredDeck = useMemo(() => {
-    const withVisuals = projects.filter(
-      (p) => Boolean(p.image) && p.slug !== 'thanhnguyxnorg.github.io',
-    );
-    const pool = withVisuals.length >= 3 ? withVisuals : projects;
-    return shuffleWithSeed(pool, shuffleSeed).slice(0, 3);
-  }, [projects, shuffleSeed]);
-
-  const liveDemoProjects = useMemo(() => {
-    const demos = projects.filter(
-      (p) => Boolean(p.demoUrl) && p.slug !== 'thanhnguyxnorg.github.io',
-    );
-    const pool = demos.length >= 3 ? demos : projects;
-    return shuffleWithSeed(pool, shuffleSeed + 31337).slice(0, 3);
-  }, [projects, shuffleSeed]);
-
-  const clusters = useMemo(() => groupProjectsByCluster(projects), [projects]);
-
-  const { scrollYProgress: deckScroll } = useScroll({
-    target: beat0Ref,
-    offset: ['start end', 'end start'],
-  });
-
-  // Single source of truth for active beat, synced live as user scrolls through the 3 visual chapters
-  const [activeBeat, setActiveBeat] = useState<0 | 1 | 2>(0);
-
-  useEffect(() => {
-    if (prefersReduced || !isDesktop) return;
-    const nodes = [beat0Ref.current, beat1Ref.current, beat2Ref.current];
-    if (nodes.some((n) => !n)) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const idx = Number(entry.target.getAttribute('data-beat-index')) as 0 | 1 | 2;
-            if (!Number.isNaN(idx)) {
-              setActiveBeat((prev) => (prev === idx ? prev : idx));
-            }
-          }
-        }
-      },
-      { rootMargin: '-38% 0px -38% 0px', threshold: 0.01 },
-    );
-
-    nodes.forEach((n) => n && observer.observe(n));
-    return () => observer.disconnect();
-  }, [prefersReduced, isDesktop]);
-
-  // 3D Fanned Deck continuous scroll-linked parallax as Beat 01 glides through viewport
-  const backCardX = useTransform(deckScroll, [0.1, 0.9], [-16, -46]);
-  const backCardRotate = useTransform(deckScroll, [0.1, 0.9], [-2.5, -6.5]);
-  const rightCardX = useTransform(deckScroll, [0.1, 0.9], [16, 46]);
-  const rightCardRotate = useTransform(deckScroll, [0.1, 0.9], [2.5, 6.5]);
-  const leadDeckScale = useTransform(deckScroll, [0.15, 0.5, 0.85], [0.97, 1.02, 0.98]);
-
-  const jumpToBeat = (beat: 0 | 1 | 2) => {
-    setActiveBeat(beat);
-    const target = [beat0Ref, beat1Ref, beat2Ref][beat]?.current;
-    target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const selectIndex = (idx: number) => {
+    setActiveIndex(((idx % deckLen) + deckLen) % deckLen);
+    setManualOverride(true);
   };
 
-  const stepBeat = (delta: -1 | 1) => {
-    const next = (((activeBeat + delta) + 3) % 3) as 0 | 1 | 2;
-    jumpToBeat(next);
-  };
+  const currentRepo = deck[activeIndex] ?? deck[0];
+  const prevRepo = deck[(activeIndex - 1 + deckLen) % deckLen];
+  const nextRepo = deck[(activeIndex + 1) % deckLen];
 
-  const topLangs = languageStats.slice(0, 6);
-  const safeTotal = Math.max(1, projects.length);
-  const demoCount = projects.filter((p) => Boolean(p.demoUrl)).length;
-
-  // Clean static editorial stack on mobile (<1024px) or prefers-reduced-motion
-  if (prefersReduced || !isDesktop) {
-    return (
-      <section
-        aria-label="Engineering craft manifesto"
-        className="border-b border-hairline bg-canvas-subtle/50 py-14"
-      >
-        <div className="mx-auto grid w-full max-w-[1280px] gap-8 px-4 sm:px-6 lg:px-10">
-          <div className="border-l border-accent pl-4">
-            <p className="font-mono text-xs text-accent-soft">01 · Open Source Architecture</p>
-            <h2 className="mt-1.5 font-display text-2xl font-bold text-ink">
-              {projects.length} open repositories. Zero black boxes.
-            </h2>
-            <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-ink-muted">
-              Every tool, MCP server, and web studio ships with public source, reproducible builds,
-              and live GitHub telemetry.
-            </p>
-          </div>
-          <div className="border-l border-signal pl-4">
-            <p className="font-mono text-xs text-signal">02 · Polyglot Systems</p>
-            <h2 className="mt-1.5 font-display text-2xl font-bold text-ink">
-              Built across {languageStats.length} languages. Rebuilt until they hold.
-            </h2>
-            <p className="mt-2 max-w-[60ch] text-sm leading-relaxed text-ink-muted">
-              From TypeScript, Rust, and Go network relays to C++23 DSP and Python agent workflows.
-            </p>
-          </div>
-          <div className="border-l border-positive pl-4">
-            <p className="font-mono text-xs text-positive">03 · Verifiable Delivery</p>
-            <h2 className="mt-1.5 font-display text-2xl font-bold text-ink">
-              {totalStars} stars · {totalDownloads} npm downloads · {demoCount} live demos.
-            </h2>
-          </div>
-        </div>
-      </section>
-    );
-  }
+  if (!currentRepo) return null;
 
   return (
     <section
       ref={stageRef}
-      aria-label="Scroll-driven engineering observatory"
-      className="relative border-b border-hairline bg-canvas py-20 lg:py-28"
+      aria-label="Scroll-driven repository showcase"
+      className="relative overflow-x-clip border-b border-hairline bg-canvas py-16 lg:py-20"
     >
-      {/* Background Atmospheric Radial Light */}
+      {/* Subtle Atmospheric Radial Light */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 62% 42% at 72% 24%, color-mix(in oklch, var(--color-accent) 9%, transparent), transparent 72%), radial-gradient(ellipse 46% 40% at 24% 68%, color-mix(in oklch, var(--color-signal) 7%, transparent), transparent 70%)',
+            'radial-gradient(ellipse 60% 56% at 72% 50%, color-mix(in oklch, var(--color-accent) 10%, transparent), transparent 72%), radial-gradient(ellipse 44% 52% at 24% 56%, color-mix(in oklch, var(--color-signal) 7%, transparent), transparent 70%)',
         }}
       />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-12 items-start gap-10 px-10">
-        {/* Left 5 Columns: Sticky Active Narrative + Always-Synced Scroll Progress Rail */}
-        <div className="sticky top-28 col-span-5 flex flex-col justify-between gap-8">
-            <div className="min-h-[270px] flex flex-col justify-center">
-              <AnimatePresence mode="wait">
-                {activeBeat === 0 && (
-                  <motion.div
-                    key="beat-0"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
-                  >
-                    <p className="font-mono text-xs uppercase tracking-widest text-accent-soft">
-                      Observatory · Beat 01
-                    </p>
-                    <h2 className="mt-2.5 font-display text-4xl font-bold leading-[1.03] text-ink xl:text-5xl">
-                      {projects.length} open repositories.
-                      <span className="block text-accent">Zero black boxes.</span>
-                    </h2>
-                    <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-ink-muted">
-                      Every developer utility, Blender MCP pipeline, and spatial web experiment is
-                      documented in the open, synchronized from GitHub and npm every six hours.
-                    </p>
-                    <div className="mt-5">
-                      <button
-                        type="button"
-                        onClick={handleShuffleDeck}
-                        className="press-tactile inline-flex items-center gap-2 rounded-lg border border-hairline-strong bg-surface px-3.5 py-2 font-mono text-xs font-medium text-ink-secondary hover:border-accent hover:text-accent-soft"
-                      >
-                        <Shuffle className="size-3.5 text-accent" aria-hidden="true" />
-                        Shuffle {projects.length} repos
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
+      <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-10">
+        {/* Left 5 Columns: Live Synced Active Repo Specimen */}
+        <div className="flex flex-col justify-between gap-7 lg:col-span-5">
+          <div className="min-h-[250px] flex flex-col justify-center">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${currentRepo.slug}-${shuffleSeed}`}
+                initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReduced ? undefined : { opacity: 0, y: -10 }}
+                transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+              >
+                <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-accent-soft">
+                  <span className="tabular-nums">
+                    {String(activeIndex + 1).padStart(2, '0')} / {String(deckLen).padStart(2, '0')}
+                  </span>
+                  <span aria-hidden="true" className="text-ink-subtle">
+                    ·
+                  </span>
+                  <span>{currentRepo.category}</span>
+                  <span aria-hidden="true" className="text-ink-subtle">
+                    ·
+                  </span>
+                  <span className="text-signal">{currentRepo.language}</span>
+                  {currentRepo.stars > 0 && (
+                    <span className="inline-flex items-center gap-1 text-accent-soft tabular-nums">
+                      <Star className="size-3 text-accent" aria-hidden="true" />
+                      {currentRepo.stars}
+                    </span>
+                  )}
+                </div>
 
-                {activeBeat === 1 && (
-                  <motion.div
-                    key="beat-1"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
-                  >
-                    <p className="font-mono text-xs uppercase tracking-widest text-signal">
-                      Polyglot Craft · Beat 02
-                    </p>
-                    <h2 className="mt-2.5 font-display text-4xl font-bold leading-[1.03] text-ink xl:text-5xl">
-                      Built across {languageStats.length} languages.
-                      <span className="block text-ink-secondary">Rebuilt until they hold.</span>
-                    </h2>
-                    <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-ink-muted">
-                      Right tool for each domain: Go WinTun relays, Rust systems, C++23 DSP, Python
-                      agent tools, and TypeScript React 19 interfaces.
-                    </p>
-                  </motion.div>
-                )}
+                <h2 className="mt-2.5 font-display text-3xl font-bold leading-[1.06] text-ink sm:text-4xl xl:text-5xl">
+                  {currentRepo.name}
+                </h2>
 
-                {activeBeat === 2 && (
-                  <motion.div
-                    key="beat-2"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
-                  >
-                    <p className="font-mono text-xs uppercase tracking-widest text-positive">
-                      Verified Telemetry · Beat 03
-                    </p>
-                    <h2 className="mt-2.5 font-display text-4xl font-bold leading-[1.03] text-ink xl:text-5xl">
-                      Shipped in production.
-                      <span className="block text-accent">Ready to fork.</span>
-                    </h2>
-                    <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-ink-muted">
-                      {totalStars} verified GitHub stars, {totalDownloads} monthly npm downloads,
-                      and {demoCount} live zero-config browser apps.
-                    </p>
-                    <div className="mt-5 flex flex-wrap items-center gap-2.5">
-                      <button
-                        type="button"
-                        onClick={onOpenArchive}
-                        className="press-tactile inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-ink-inverse hover:bg-accent-soft"
-                      >
-                        Inspect full {projects.length}-repo index
-                        <ArrowRight className="size-3.5" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleShuffleDeck}
-                        className="press-tactile inline-flex items-center gap-1.5 rounded-lg border border-hairline-strong bg-surface px-3 py-2 font-mono text-xs text-ink-secondary hover:border-accent hover:text-accent-soft"
-                      >
-                        <Shuffle className="size-3.5 text-accent" aria-hidden="true" />
-                        Shuffle
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+                <p className="mt-3.5 max-w-[46ch] text-sm leading-relaxed text-ink-muted sm:text-base">
+                  {currentRepo.blurb}
+                </p>
 
-            {/* Always-Synced Interactive 3-Beat Chapter Rail + Step Controls */}
-            <div className="flex items-end gap-4 border-t border-hairline pt-4">
-              <div className="grid flex-1 max-w-sm grid-cols-3 gap-3 font-mono text-[10px]">
-                {(
-                  [
-                    { id: 0 as const, label: '01 · Flagships', color: 'bg-accent', text: 'text-accent-soft' },
-                    { id: 1 as const, label: '02 · Polyglot', color: 'bg-signal', text: 'text-signal' },
-                    { id: 2 as const, label: '03 · Live Demos', color: 'bg-positive', text: 'text-positive' },
-                  ] as const
-                ).map((tab) => {
-                  const isDoneOrActive = activeBeat >= tab.id;
-                  const isCurrent = activeBeat === tab.id;
+                <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => onInspectDossier(currentRepo)}
+                    className="press-tactile inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-ink-inverse hover:bg-accent-soft"
+                  >
+                    <Eye className="size-3.5" aria-hidden="true" />
+                    Inspect Dossier
+                  </button>
+                  {currentRepo.demoUrl && (
+                    <a
+                      href={currentRepo.demoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="press-tactile inline-flex items-center gap-1.5 rounded-lg border border-hairline-strong bg-surface px-3.5 py-2 font-mono text-xs font-medium text-ink-secondary hover:border-accent hover:text-ink"
+                    >
+                      Live Demo
+                      <ArrowUpRight className="size-3.5 text-accent" aria-hidden="true" />
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleShuffleDeck}
+                    className="press-tactile inline-flex items-center gap-1.5 rounded-lg border border-hairline-strong bg-surface px-3.5 py-2 font-mono text-xs font-medium text-ink-secondary hover:border-accent hover:text-accent-soft"
+                  >
+                    <Shuffle className="size-3.5 text-accent" aria-hidden="true" />
+                    Shuffle {projects.length}
+                  </button>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* 6-Repo Scroll Progress Rail + Step Controls */}
+          <div className="flex flex-col gap-3 border-t border-hairline pt-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="grid flex-1 grid-cols-6 gap-1.5">
+                {deck.map((repo, idx) => {
+                  const isCurrent = idx === activeIndex;
+                  const isDone = idx <= activeIndex;
                   return (
                     <button
-                      key={tab.id}
+                      key={repo.slug}
                       type="button"
-                      onClick={() => jumpToBeat(tab.id)}
+                      onClick={() => selectIndex(idx)}
+                      aria-label={`Show ${repo.name} (${idx + 1} of ${deckLen})`}
                       aria-current={isCurrent ? 'step' : undefined}
-                      className={`text-left transition-colors ${isCurrent ? tab.text : 'text-ink-subtle hover:text-ink'}`}
+                      className="group py-1.5 text-left"
                     >
-                      <div className="h-[2px] w-full overflow-hidden bg-hairline">
+                      <div className="h-[3px] w-full overflow-hidden rounded-full bg-hairline">
                         <motion.div
-                          animate={{ scaleX: isDoneOrActive ? 1 : 0 }}
-                          transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
-                          className={`h-full origin-left ${tab.color}`}
+                          animate={{ scaleX: isDone ? 1 : 0 }}
+                          transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                          className={`h-full origin-left rounded-full ${
+                            isCurrent ? 'bg-accent' : 'bg-signal/75'
+                          }`}
                         />
                       </div>
-                      <span className="mt-1.5 block">{tab.label}</span>
                     </button>
                   );
                 })}
               </div>
+
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
-                  onClick={() => stepBeat(-1)}
-                  aria-label="Previous observatory beat"
+                  onClick={() => selectIndex(activeIndex - 1)}
+                  aria-label="Previous repository"
                   className="press-tactile inline-flex size-8 items-center justify-center rounded-lg border border-hairline-strong bg-surface text-ink-muted hover:border-accent hover:text-ink"
                 >
                   <ChevronLeft className="size-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
-                  onClick={() => stepBeat(1)}
-                  aria-label="Next observatory beat"
+                  onClick={() => selectIndex(activeIndex + 1)}
+                  aria-label="Next repository"
                   className="press-tactile inline-flex size-8 items-center justify-center rounded-lg border border-hairline-strong bg-surface text-ink-muted hover:border-accent hover:text-ink"
                 >
                   <ChevronRight className="size-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
-          </div>
 
-          {/* Right 7 Columns: 3 Stacked Scroll-Driven Visual Chapters (Zero Empty Void!) */}
-          <div className="col-span-7 flex flex-col gap-20">
-            {/* Chapter 01: 3D Fanned Flagship Deck */}
-            <div
-              ref={beat0Ref}
-              data-beat-index={0}
-              className="relative flex min-h-[380px] items-center justify-center xl:min-h-[410px]"
-            >
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`stage-0-${shuffleSeed}`}
-                  initial={{ opacity: 0, scale: 0.96, y: 12 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96, y: -12 }}
-                  transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
-                  className="relative flex h-[380px] w-full items-center justify-center xl:h-[410px]"
-                >
-                  {featuredDeck[1] && (
-                    <motion.div
-                      style={{ x: backCardX, rotate: backCardRotate }}
-                      className="surface-hairline pointer-events-none absolute left-2 top-6 w-[62%] overflow-hidden rounded-xl border border-hairline opacity-70 will-change-transform"
-                    >
-                      <div className="aspect-[16/9] w-full">
-                        <ProjectArtwork
-                          title={featuredDeck[1].name}
-                          image={featuredDeck[1].image}
-                          logo={featuredDeck[1].logo}
-                          pattern={featuredDeck[1].pattern}
-                          accent={featuredDeck[1].accent}
-                          className="h-full w-full"
-                        />
-                      </div>
-                    </motion.div>
-                  )}
-
-                  {featuredDeck[2] && (
-                    <motion.div
-                      style={{ x: rightCardX, rotate: rightCardRotate }}
-                      className="surface-hairline pointer-events-none absolute right-2 bottom-6 w-[62%] overflow-hidden rounded-xl border border-hairline opacity-70 will-change-transform"
-                    >
-                      <div className="aspect-[16/9] w-full">
-                        <ProjectArtwork
-                          title={featuredDeck[2].name}
-                          image={featuredDeck[2].image}
-                          logo={featuredDeck[2].logo}
-                          pattern={featuredDeck[2].pattern}
-                          accent={featuredDeck[2].accent}
-                          className="h-full w-full"
-                        />
-                      </div>
-                    </motion.div>
-                  )}
-
-                  {featuredDeck[0] && (
-                    <motion.button
-                      type="button"
-                      onClick={() => onInspectDossier(featuredDeck[0])}
-                      style={{ scale: leadDeckScale }}
-                      className="surface-hairline overlay-elevation cad-frame group relative z-10 w-[78%] overflow-hidden rounded-xl text-left will-change-transform"
-                    >
-                      <div className="media-inset-ring relative aspect-[16/9] w-full overflow-hidden border-b border-hairline">
-                        <ProjectArtwork
-                          title={featuredDeck[0].name}
-                          image={featuredDeck[0].image}
-                          logo={featuredDeck[0].logo}
-                          pattern={featuredDeck[0].pattern}
-                          accent={featuredDeck[0].accent}
-                          className="h-full w-full"
-                        />
-                      </div>
-                      <div className="flex items-center justify-between gap-4 bg-surface/95 px-4 py-3">
-                        <div className="min-w-0">
-                          <p className="truncate font-display text-base font-bold text-ink group-hover:text-accent-soft">
-                            {featuredDeck[0].name}
-                          </p>
-                          <p className="truncate font-mono text-[11px] text-ink-muted">
-                            {featuredDeck[0].category} · {featuredDeck[0].language}
-                          </p>
-                        </div>
-                        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-accent px-2.5 py-1 font-mono text-[11px] font-semibold text-ink-inverse">
-                          <Eye className="size-3" aria-hidden="true" />
-                          Inspect
-                        </span>
-                      </div>
-                    </motion.button>
-                  )}
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            {/* Chapter 02: Live Language & Domain Telemetry */}
-            <div ref={beat1Ref} data-beat-index={1} className="flex min-h-[360px] items-center">
-              <motion.div
-                initial={{ opacity: 0.75, y: 18, scale: 0.98 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
-                className={`surface-hairline cad-frame flex w-full flex-col gap-5 rounded-xl border p-6 transition-colors duration-300 ${
-                  activeBeat === 1 ? 'border-signal/70' : 'border-hairline-strong'
-                }`}
+            <div className="flex items-center justify-between font-mono text-[11px] text-ink-subtle">
+              <span>Scroll page or click cards to cycle · randomized per visit</span>
+              <button
+                type="button"
+                onClick={onOpenArchive}
+                className="inline-flex items-center gap-1 text-accent-soft transition-colors hover:text-ink"
               >
-                <div className="flex items-center justify-between border-b border-hairline pb-3 font-mono text-xs">
-                  <span className="inline-flex items-center gap-2 text-signal">
-                    <Layers className="size-3.5" aria-hidden="true" />
-                    LIVE LANGUAGE &amp; DOMAIN TELEMETRY
-                  </span>
-                  <span className="text-ink-subtle tabular-nums">
-                    {languageStats.length} languages · {projects.length} repos
-                  </span>
-                </div>
-
-                <div className="flex flex-col gap-2.5">
-                  {topLangs.map((lang, idx) => {
-                    const pct = Math.max(7, Math.round((lang.count / safeTotal) * 100));
-                    return (
-                      <div key={lang.language} className="flex items-center gap-3 font-mono text-xs">
-                        <span className="w-24 shrink-0 text-ink-secondary">{lang.language}</span>
-                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-raised">
-                          <motion.div
-                            initial={{ scaleX: 0 }}
-                            whileInView={{ scaleX: 1 }}
-                            viewport={{ once: true, amount: 0.2 }}
-                            transition={{
-                              duration: 0.55,
-                              delay: idx * 0.05,
-                              ease: EASE_OUT_EXPO,
-                            }}
-                            className="h-full origin-left rounded-full bg-gradient-to-r from-accent via-accent-soft to-signal"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                        <span className="w-16 text-right text-ink-subtle tabular-nums">
-                          {lang.count} ({pct}%)
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 border-t border-hairline pt-4">
-                  {clusters.map((group) => (
-                    <div
-                      key={group.cluster}
-                      className="flex items-center justify-between rounded-lg border border-hairline bg-canvas-subtle/80 px-3 py-2 font-mono text-[11px]"
-                    >
-                      <span className="truncate text-ink-secondary">{group.cluster}</span>
-                      <span className="ml-2 shrink-0 font-semibold text-accent-soft tabular-nums">
-                        {group.items.length}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            </div>
-
-            {/* Chapter 03: Live Browser Demos */}
-            <div ref={beat2Ref} data-beat-index={2} className="flex min-h-[340px] items-center">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`stage-2-${shuffleSeed}`}
-                  initial={{ opacity: 0.75, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
-                  className="flex w-full flex-col justify-center gap-3"
-                >
-                  {liveDemoProjects.map((proj) => (
-                    <div
-                      key={proj.slug}
-                      className={`surface-hairline group flex items-center justify-between gap-4 rounded-xl border p-3 transition-colors hover:border-accent/70 ${
-                        activeBeat === 2 ? 'border-positive/45' : 'border-hairline-strong/80'
-                      }`}
-                    >
-                      <div className="flex min-w-0 items-center gap-3.5">
-                        <div className="media-inset-ring relative h-16 w-28 shrink-0 overflow-hidden rounded-lg border border-hairline">
-                          <ProjectArtwork
-                            title={proj.name}
-                            image={proj.image}
-                            logo={proj.logo}
-                            pattern={proj.pattern}
-                            accent={proj.accent}
-                            className="h-full w-full"
-                          />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="truncate font-display text-base font-bold text-ink">
-                              {proj.name}
-                            </span>
-                            <span className="inline-flex items-center gap-0.5 font-mono text-[11px] text-accent-soft tabular-nums">
-                              <Star className="size-3 text-accent" aria-hidden="true" />
-                              {proj.stars}
-                            </span>
-                          </div>
-                          <p className="mt-0.5 truncate text-xs text-ink-muted">{proj.blurb}</p>
-                        </div>
-                      </div>
-
-                      <div className="flex shrink-0 items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => onInspectDossier(proj)}
-                          className="press-tactile rounded-md border border-hairline-strong bg-surface-raised px-2.5 py-1.5 font-mono text-[11px] text-ink-secondary hover:border-accent hover:text-ink"
-                        >
-                          Dossier
-                        </button>
-                        {proj.demoUrl && (
-                          <a
-                            href={proj.demoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="press-tactile inline-flex items-center gap-1 rounded-md bg-accent px-2.5 py-1.5 font-mono text-[11px] font-semibold text-ink-inverse hover:bg-accent-soft"
-                          >
-                            Live
-                            <ArrowUpRight className="size-3" aria-hidden="true" />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </motion.div>
-              </AnimatePresence>
+                All {projects.length}
+                <ArrowRight className="size-3" aria-hidden="true" />
+              </button>
             </div>
           </div>
         </div>
+
+        {/* Right 7 Columns: 3D Fanned Interactive Repo Deck */}
+        <div className="relative flex h-[320px] items-center justify-center sm:h-[370px] lg:col-span-7 xl:h-[410px]">
+          {prevRepo && prevRepo.slug !== currentRepo.slug && (
+            <motion.button
+              type="button"
+              onClick={() => selectIndex(activeIndex - 1)}
+              aria-label={`Switch to previous repository ${prevRepo.name}`}
+              style={prefersReduced ? undefined : { x: leftCardX, rotate: leftCardRotate }}
+              className="surface-hairline hidden sm:block absolute left-2 top-6 w-[60%] overflow-hidden rounded-xl border border-hairline opacity-65 transition-opacity hover:opacity-90 will-change-transform"
+            >
+              <div className="aspect-[16/9] w-full">
+                <ProjectArtwork
+                  title={prevRepo.name}
+                  image={prevRepo.image}
+                  logo={prevRepo.logo}
+                  pattern={prevRepo.pattern}
+                  accent={prevRepo.accent}
+                  className="h-full w-full"
+                />
+              </div>
+            </motion.button>
+          )}
+
+          {nextRepo && nextRepo.slug !== currentRepo.slug && (
+            <motion.button
+              type="button"
+              onClick={() => selectIndex(activeIndex + 1)}
+              aria-label={`Switch to next repository ${nextRepo.name}`}
+              style={prefersReduced ? undefined : { x: rightCardX, rotate: rightCardRotate }}
+              className="surface-hairline hidden sm:block absolute right-2 bottom-6 w-[60%] overflow-hidden rounded-xl border border-hairline opacity-65 transition-opacity hover:opacity-90 will-change-transform"
+            >
+              <div className="aspect-[16/9] w-full">
+                <ProjectArtwork
+                  title={nextRepo.name}
+                  image={nextRepo.image}
+                  logo={nextRepo.logo}
+                  pattern={nextRepo.pattern}
+                  accent={nextRepo.accent}
+                  className="h-full w-full"
+                />
+              </div>
+            </motion.button>
+          )}
+
+          <AnimatePresence mode="wait">
+            <motion.button
+              key={`${currentRepo.slug}-${shuffleSeed}`}
+              type="button"
+              onClick={() => onInspectDossier(currentRepo)}
+              initial={prefersReduced ? false : { opacity: 0, scale: 0.94, y: 12, rotate: -1.5 }}
+              animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
+              exit={prefersReduced ? undefined : { opacity: 0, scale: 0.94, y: -12, rotate: 1.5 }}
+              transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+              style={prefersReduced ? undefined : { scale: leadScale }}
+              className="surface-hairline overlay-elevation cad-frame group relative z-10 w-full max-w-[540px] overflow-hidden rounded-xl text-left will-change-transform sm:w-[78%]"
+            >
+              <div className="media-inset-ring relative aspect-[16/9] w-full overflow-hidden border-b border-hairline">
+                <ProjectArtwork
+                  title={currentRepo.name}
+                  image={currentRepo.image}
+                  logo={currentRepo.logo}
+                  pattern={currentRepo.pattern}
+                  accent={currentRepo.accent}
+                  className="h-full w-full"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-4 bg-surface/95 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="truncate font-display text-base font-bold text-ink group-hover:text-accent-soft">
+                    {currentRepo.name}
+                  </p>
+                  <p className="truncate font-mono text-[11px] text-ink-muted">
+                    {currentRepo.category} · {currentRepo.language}
+                  </p>
+                </div>
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-accent px-2.5 py-1 font-mono text-[11px] font-semibold text-ink-inverse">
+                  <Eye className="size-3" aria-hidden="true" />
+                  Inspect
+                </span>
+              </div>
+            </motion.button>
+          </AnimatePresence>
+        </div>
+      </div>
     </section>
   );
 }
