@@ -785,46 +785,46 @@ export default function TelemetryCube3D({
       ref={containerRef}
       data-testid="telemetry-cube-3d"
       data-core-finish={coreFinish}
-      className="cad-frame relative flex h-[340px] w-full min-w-0 flex-col overflow-hidden rounded-xl border border-[#1E263B] bg-[#07090F] sm:h-[370px]"
+      className="cad-frame relative flex h-[340px] w-full min-w-0 flex-col overflow-hidden rounded-xl border border-hairline bg-canvas sm:h-[370px]"
     >
       <div ref={canvasMountRef} className="absolute inset-0 h-full w-full overflow-hidden" />
 
       {contextLost && (
-        <div className="relative z-20 flex h-full w-full flex-col items-center justify-center bg-[#07090F]/95 p-6 text-center">
-          <Cpu className="size-7 text-[#F59E0B]" aria-hidden="true" />
-          <p className="mt-2 font-display text-sm font-semibold text-[#F4F5FA]">
+        <div className="relative z-20 flex h-full w-full flex-col items-center justify-center bg-canvas/95 p-6 text-center">
+          <Cpu className="size-7 text-accent" aria-hidden="true" />
+          <p className="mt-2 font-display text-sm font-semibold text-ink">
             3D Core Paused
           </p>
-          <p className="mt-1 text-xs text-[#A3A9BF]">Recovering WebGL context.</p>
+          <p className="mt-1 text-xs text-ink-muted">Recovering WebGL context.</p>
         </div>
       )}
 
       {/* Top Left Minimal Spec Header (no backdrop-blur over WebGL) */}
       <div className="pointer-events-none relative z-10 flex items-center justify-between gap-2 p-3">
-        <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E263B] bg-[#0D111C]/95 px-2.5 py-1 font-mono text-[11px] text-[#C9CDE0] whitespace-nowrap">
-          <Cpu className="size-3.5 text-[#F59E0B]" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1.5 rounded-lg border border-hairline bg-surface/95 px-2.5 py-1 font-mono text-[11px] text-ink-secondary whitespace-nowrap">
+          <Cpu className="size-3.5 text-accent" aria-hidden="true" />
           <span>Sync Core</span>
           <span aria-hidden="true">·</span>
-          <span className="text-[#FCD34D] tabular-nums">
+          <span className="text-accent-soft tabular-nums">
             {repoCount} repos · {packageCount} pkg
           </span>
         </span>
-        <span className="hidden font-mono text-[11px] text-[#868CA6] sm:inline">
+        <span className="hidden font-mono text-[11px] text-ink-subtle sm:inline">
           Drag to orbit
         </span>
       </div>
 
       {/* Compact Bottom Control Bar (no viewport occlusion) */}
       <div className="pointer-events-none relative z-10 mt-auto flex items-center justify-center p-3">
-        <div className="pointer-events-auto inline-flex flex-wrap items-center justify-center gap-1.5 rounded-lg border border-[#2D3854] bg-[#0D111C]/95 p-1 shadow-xl">
+        <div className="pointer-events-auto inline-flex flex-wrap items-center justify-center gap-1.5 rounded-lg border border-hairline-strong bg-surface/95 p-1">
           <button
             type="button"
             onClick={() => setExploded((v) => !v)}
             aria-pressed={exploded}
             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
               exploded
-                ? 'bg-[#F59E0B] font-semibold text-[#07090F]'
-                : 'text-[#C9CDE0] hover:bg-[#141A29] hover:text-[#F4F5FA]'
+                ? 'bg-accent font-semibold text-ink-inverse'
+                : 'text-ink-secondary hover:bg-surface-raised hover:text-ink'
             }`}
           >
             <Layers className="size-3" aria-hidden="true" />
@@ -835,7 +835,7 @@ export default function TelemetryCube3D({
           <div
             role="group"
             aria-label="Server core finish"
-            className="flex items-center gap-0.5 rounded-md border border-[#1E263B] bg-[#07090F] p-0.5"
+            className="flex items-center gap-0.5 rounded-md border border-hairline bg-canvas p-0.5"
           >
             {CUBE_FINISH_OPTIONS.map((opt) => (
               <button
@@ -845,8 +845,8 @@ export default function TelemetryCube3D({
                 aria-pressed={coreFinish === opt.id}
                 className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-[10px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   coreFinish === opt.id
-                    ? 'bg-[#1E263B] text-[#FCD34D]'
-                    : 'text-[#868CA6] hover:text-[#F4F5FA]'
+                    ? 'bg-hairline text-accent-soft'
+                    : 'text-ink-subtle hover:text-ink'
                 }`}
               >
                 <span
@@ -862,16 +862,16 @@ export default function TelemetryCube3D({
           <button
             type="button"
             onClick={() => setPaused((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-md border border-[#1E263B] bg-[#141A29] px-2.5 py-1 font-mono text-[11px] text-[#F4F5FA] transition-colors hover:border-[#F59E0B] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 rounded-md border border-hairline bg-surface-raised px-2.5 py-1 font-mono text-[11px] text-ink transition-colors hover:border-accent whitespace-nowrap shrink-0"
           >
             {paused ? (
               <>
-                <Play className="size-3 text-[#F59E0B]" aria-hidden="true" />
+                <Play className="size-3 text-accent" aria-hidden="true" />
                 Resume
               </>
             ) : (
               <>
-                <Pause className="size-3 text-[#F59E0B]" aria-hidden="true" />
+                <Pause className="size-3 text-accent" aria-hidden="true" />
                 Pause
               </>
             )}
@@ -885,7 +885,7 @@ export default function TelemetryCube3D({
               resetCamRef.current?.();
             }}
             aria-label="Reset 3D telemetry core view"
-            className="inline-flex size-6 items-center justify-center rounded-md border border-[#1E263B] bg-[#141A29] text-[#C9CDE0] transition-colors hover:border-[#F59E0B] hover:text-[#F4F5FA] shrink-0"
+            className="inline-flex size-6 items-center justify-center rounded-md border border-hairline bg-surface-raised text-ink-secondary transition-colors hover:border-accent hover:text-ink shrink-0"
           >
             <RotateCcw className="size-3" aria-hidden="true" />
           </button>

@@ -1,6 +1,6 @@
 import TechStackGrid from './TechStackGrid';
 import { lazy, Suspense, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -38,9 +38,9 @@ interface EcosystemBentoPageProps {
 
 function CubeViewportFallback() {
   return (
-    <div className="flex h-[340px] w-full flex-col items-center justify-center rounded-xl border border-[#1E263B] bg-[#07090F] sm:h-[370px]">
-      <Cpu className="size-7 text-[#F59E0B]" aria-hidden="true" />
-      <p className="mt-2 font-mono text-xs text-[#A3A9BF]">Loading 3D Telemetry Core...</p>
+    <div className="flex h-[340px] w-full flex-col items-center justify-center rounded-xl border border-hairline bg-canvas sm:h-[370px]">
+      <Cpu className="size-7 text-accent" aria-hidden="true" />
+      <p className="mt-2 font-mono text-xs text-ink-muted">Loading 3D Telemetry Core...</p>
     </div>
   );
 }
@@ -54,6 +54,7 @@ export default function EcosystemBentoPage({
   onBackToOverview,
   onOpenArchive,
 }: EcosystemBentoPageProps) {
+  const prefersReducedMotion = useReducedMotion();
   const [activeDocTab, setActiveDocTab] = useState<'stack' | 'migration'>('stack');
   const [copiedPkg, setCopiedPkg] = useState<string | null>(null);
   const [copiedYaml, setCopiedYaml] = useState<boolean>(false);
@@ -95,28 +96,28 @@ export default function EcosystemBentoPage({
     <section
       id="ecosystem"
       aria-labelledby="ecosystem-bento-heading"
-      className="border-b border-[#1E263B]/80 bg-[#07090F] pb-20"
+      className="border-b border-hairline/80 bg-canvas pb-20"
     >
       {/* Top Breadcrumb Bar */}
-      <div className="border-b border-[#1E263B]/80 bg-[#07090F] py-4">
+      <div className="border-b border-hairline/80 bg-canvas py-4">
         <div className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
           <button
             type="button"
             onClick={onBackToOverview}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#2D3854] bg-[#0D111C] px-3.5 py-1.5 font-mono text-xs font-medium text-[#C9CDE0] transition-colors hover:border-[#F59E0B] hover:text-[#FCD34D] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 rounded-lg border border-hairline-strong bg-surface px-3.5 py-1.5 font-mono text-xs font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent-soft whitespace-nowrap shrink-0"
           >
-            <ArrowLeft className="size-3.5 text-[#F59E0B]" aria-hidden="true" />
+            <ArrowLeft className="size-3.5 text-accent" aria-hidden="true" />
             Back to Overview
           </button>
 
           <div className="flex flex-wrap items-center gap-3">
-            <span className="font-mono text-xs text-[#868CA6]">
+            <span className="font-mono text-xs text-ink-subtle">
               Stack, npm Registry &amp; Auto-Sync
             </span>
             <button
               type="button"
               onClick={onOpenArchive}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#2D3854] bg-[#0D111C] px-3 py-1.5 font-mono text-xs text-[#FCD34D] transition-colors hover:border-[#F59E0B] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-hairline-strong bg-surface px-3 py-1.5 font-mono text-xs text-accent-soft transition-colors hover:border-accent whitespace-nowrap shrink-0"
             >
               Open Archive
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -126,16 +127,6 @@ export default function EcosystemBentoPage({
       </div>
 
       <div className="relative overflow-hidden">
-        {/* Subtle Architectural Blueprint Grid Underlay (matches Overview hero DNA) */}
-        <div
-          aria-hidden="true"
-          className="bg-blueprint-grid pointer-events-none absolute inset-x-0 top-0 h-[320px] opacity-40"
-          style={{
-            maskImage: 'radial-gradient(ellipse 70% 80% at 28% 20%, black 15%, transparent 80%)',
-            WebkitMaskImage:
-              'radial-gradient(ellipse 70% 80% at 28% 20%, black 15%, transparent 80%)',
-          }}
-        />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-28 left-1/4 h-[320px] w-[540px] -translate-x-1/2 rounded-full opacity-20 blur-3xl"
@@ -145,21 +136,21 @@ export default function EcosystemBentoPage({
           }}
         />
       <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 pt-10 sm:px-6 md:pt-14 lg:px-10">
-        {/* Asymmetric Hero Header (matching obsidian hairline developer reference) */}
+        {/* Asymmetric Hero Header */}
         <div className="flex flex-col justify-between gap-6 pb-10 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <h1
               id="ecosystem-bento-heading"
-              className="font-display text-[clamp(2rem,3.6vw,3.15rem)] font-bold leading-[1.08] tracking-tight text-[#F4F5FA] [text-wrap:balance]"
+              className="font-display text-[clamp(2rem,3.6vw,3.15rem)] font-bold leading-[1.08] tracking-tight text-ink [text-wrap:balance]"
             >
-              <span className="font-normal text-[#C9CDE0]">Live stack &amp; </span>
+              <span className="font-normal text-ink-secondary">Live stack &amp; </span>
               <span>telemetry</span>
               <span className="block">for every repository.</span>
             </h1>
-            <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-[#868CA6]">
-              <span className="text-[#34D399]">{statusLabel}</span>
+            <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-ink-subtle">
+              <span className="text-positive">{statusLabel}</span>
               <span aria-hidden="true">·</span>
-              <span className="text-[#C9CDE0]">{syncState.sourceLabel}</span>
+              <span className="text-ink-secondary">{syncState.sourceLabel}</span>
               <span aria-hidden="true">·</span>
               <span className="tabular-nums">{syncState.lastSyncedAt}</span>
             </p>
@@ -170,29 +161,29 @@ export default function EcosystemBentoPage({
               type="button"
               onClick={onTriggerSync}
               disabled={syncState.status === 'syncing'}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#F59E0B] px-5 py-2.5 text-sm font-semibold text-[#07090F] transition-colors hover:bg-[#FCD34D] disabled:opacity-60 whitespace-nowrap shrink-0"
+              className="press-tactile inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-ink-inverse hover:bg-accent-soft disabled:opacity-60 whitespace-nowrap shrink-0"
             >
               <RefreshCw
-                className={`size-4 ${syncState.status === 'syncing' ? 'animate-spin' : ''}`}
+                className={`size-4 ${!prefersReducedMotion && syncState.status === 'syncing' ? 'animate-spin' : ''}`}
                 aria-hidden="true"
               />
-              {syncState.status === 'syncing' ? 'Syncing APIs...' : 'Sync Live Telemetry'}
+              {syncState.status === 'syncing' ? 'Syncing APIs…' : 'Sync Live Telemetry'}
             </button>
           </div>
         </div>
 
         {/* Row 1: Interactive 3D Telemetry Cube + Live Sync Terminal */}
         <div className="grid gap-6 lg:grid-cols-12">
-          {/* Bento Card 1: 3D Telemetry Server Core (from user's 3D concept) */}
-          <article className="surface-hairline flex min-w-0 flex-col justify-between rounded-2xl border border-[#1E263B] p-5 sm:p-6 lg:col-span-6">
+          {/* Bento Card 1: 3D Telemetry Server Core */}
+          <article className="surface-hairline flex min-w-0 flex-col justify-between rounded-xl border border-hairline p-5 sm:p-6 lg:col-span-6">
             <div className="mb-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Cpu className="size-4 text-[#F59E0B]" aria-hidden="true" />
-                <h2 className="font-display text-base font-semibold text-[#F4F5FA]">
+                <Cpu className="size-4 text-accent" aria-hidden="true" />
+                <h2 className="font-display text-base font-semibold text-ink">
                   Telemetry Core Unit
                 </h2>
               </div>
-              <span className="font-mono text-xs text-[#34D399]">{statusLabel}</span>
+              <span className="font-mono text-xs text-positive">{statusLabel}</span>
             </div>
 
             <Suspense fallback={<CubeViewportFallback />}>
@@ -203,16 +194,16 @@ export default function EcosystemBentoPage({
               />
             </Suspense>
 
-            <dl className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-[#1E263B] pt-4 font-mono text-xs">
+            <dl className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-hairline pt-4 font-mono text-xs">
               <div className="flex items-baseline gap-2">
-                <dt className="text-[#868CA6]">Indexed:</dt>
-                <dd className="font-semibold text-[#F4F5FA] tabular-nums">
+                <dt className="text-ink-subtle">Indexed:</dt>
+                <dd className="font-semibold text-ink tabular-nums">
                   {syncState.totals.repos} repos · {syncState.totals.stars} stars
                 </dd>
               </div>
               <div className="flex items-baseline gap-2">
-                <dt className="text-[#868CA6]">npm 30d:</dt>
-                <dd className="font-semibold text-[#FCD34D] tabular-nums">
+                <dt className="text-ink-subtle">npm 30d:</dt>
+                <dd className="font-semibold text-accent-soft tabular-nums">
                   {syncState.totals.downloads30d} downloads
                 </dd>
               </div>
@@ -220,28 +211,28 @@ export default function EcosystemBentoPage({
           </article>
 
           {/* Bento Card 2: Auto-Sync Pipeline Terminal */}
-          <article className="surface-hairline flex min-w-0 flex-col justify-between rounded-2xl border border-[#1E263B] p-5 sm:p-6 lg:col-span-6">
+          <article className="surface-hairline flex min-w-0 flex-col justify-between rounded-xl border border-hairline p-5 sm:p-6 lg:col-span-6">
             <div>
-              <div className="flex items-center justify-between gap-3 border-b border-[#1E263B] pb-4">
+              <div className="flex items-center justify-between gap-3 border-b border-hairline pb-4">
                 <div className="flex items-center gap-2">
-                  <Terminal className="size-4 text-[#F59E0B]" aria-hidden="true" />
-                  <h2 className="font-display text-base font-semibold text-[#F4F5FA]">
+                  <Terminal className="size-4 text-accent" aria-hidden="true" />
+                  <h2 className="font-display text-base font-semibold text-ink">
                     Auto-Sync Pipeline
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={handleCopyWorkflowYaml}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#2D3854] bg-[#141A29] px-3 py-1 font-mono text-xs text-[#F4F5FA] transition-colors hover:border-[#F59E0B] whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-hairline-strong bg-surface-raised px-3 py-1 font-mono text-xs text-ink transition-colors hover:border-accent whitespace-nowrap shrink-0"
                 >
                   {copiedYaml ? (
                     <>
-                      <Check className="size-3.5 text-[#34D399]" aria-hidden="true" />
+                      <Check className="size-3.5 text-positive" aria-hidden="true" />
                       Copied .yml
                     </>
                   ) : (
                     <>
-                      <Copy className="size-3.5 text-[#F59E0B]" aria-hidden="true" />
+                      <Copy className="size-3.5 text-accent" aria-hidden="true" />
                       Copy Workflow
                     </>
                   )}
@@ -250,23 +241,23 @@ export default function EcosystemBentoPage({
 
               {/* Crisp Monospace Pipeline Output */}
               <div className="mt-4 font-mono text-xs">
-                <p className="text-[#868CA6]">
-                  <span className="text-[#F59E0B]">$</span> npm run sync --org ThanhNguyxnOrg
+                <p className="text-ink-subtle">
+                  <span className="text-accent">$</span> npm run sync --org ThanhNguyxnOrg
                 </p>
-                <ul className="mt-3 divide-y divide-[#1E263B]/80">
+                <ul className="mt-3 divide-y divide-hairline/80">
                   {syncState.checks.map((chk) => (
                     <li
                       key={chk.id}
                       className="flex items-start justify-between gap-3 py-3"
                     >
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-[#F4F5FA]">{chk.name}</p>
-                        <p className="mt-0.5 truncate text-[11px] text-[#868CA6]">
+                        <p className="truncate font-medium text-ink">{chk.name}</p>
+                        <p className="mt-0.5 truncate text-[11px] text-ink-subtle">
                           {chk.endpoint}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#A3A9BF]">{chk.detail}</p>
+                        <p className="mt-0.5 text-[11px] text-ink-muted">{chk.detail}</p>
                       </div>
-                      <span className="shrink-0 font-mono text-[11px] font-semibold text-[#34D399]">
+                      <span className="shrink-0 font-mono text-[11px] font-semibold text-positive">
                         OK
                       </span>
                     </li>
@@ -274,28 +265,28 @@ export default function EcosystemBentoPage({
                 </ul>
               </div>
 
-              <details className="group mt-3 border-t border-[#1E263B] pt-3">
-                <summary className="flex cursor-pointer select-none items-center gap-2 font-mono text-xs font-medium text-[#C9CDE0] transition-colors hover:text-[#FCD34D]">
-                  <Code2 className="size-3.5 text-[#F59E0B]" aria-hidden="true" />
+              <details className="group mt-3 border-t border-hairline pt-3">
+                <summary className="flex cursor-pointer select-none items-center gap-2 font-mono text-xs font-medium text-ink-secondary transition-colors hover:text-accent-soft">
+                  <Code2 className="size-3.5 text-accent" aria-hidden="true" />
                   <span>Inspect .github/workflows/sync-org-data.yml</span>
                 </summary>
-                <pre className="obsidian-scroll mt-3 max-h-44 overflow-auto rounded-lg border border-[#1E263B] bg-[#07090F] p-3 font-mono text-[11px] leading-relaxed text-[#C9CDE0]">
+                <pre className="obsidian-scroll mt-3 max-h-44 overflow-auto rounded-lg border border-hairline bg-canvas p-3 font-mono text-[11px] leading-relaxed text-ink-secondary">
                   <code>{WORKFLOW_YAML_SNIPPET}</code>
                 </pre>
               </details>
             </div>
 
             {/* Bottom Prompt Strip (inspired by amber command bar in reference) */}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#1E263B] pt-4 font-mono text-xs">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4 font-mono text-xs">
               <button
                 type="button"
                 onClick={onTriggerSync}
                 disabled={syncState.status === 'syncing'}
-                className="inline-flex items-center gap-2 rounded-md bg-[#F59E0B] px-3 py-1.5 font-semibold text-[#07090F] transition-colors hover:bg-[#FCD34D] disabled:opacity-60 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 rounded-md bg-accent px-3 py-1.5 font-semibold text-ink-inverse transition-colors hover:bg-accent-soft disabled:opacity-60 whitespace-nowrap shrink-0"
               >
                 <span>sync-org-data --live</span>
               </button>
-              <span className="text-[#868CA6] tabular-nums">
+              <span className="text-ink-subtle tabular-nums">
                 {syncState.latencyMs !== null
                   ? `Last fetch: ${syncState.latencyMs}ms`
                   : 'Scheduled every 6h via GitHub Actions'}
@@ -307,16 +298,16 @@ export default function EcosystemBentoPage({
         {/* Row 2: Live Language Distribution + Architecture & Migration Monograph */}
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
           {/* Bento Card 3: Interactive Language Breakdown */}
-          <article className="surface-hairline flex min-w-0 flex-col justify-between rounded-2xl border border-[#1E263B] p-5 sm:p-6 lg:col-span-6">
+          <article className="surface-hairline flex min-w-0 flex-col justify-between rounded-xl border border-hairline p-5 sm:p-6 lg:col-span-6">
             <div>
-              <div className="flex items-center justify-between gap-3 border-b border-[#1E263B] pb-4">
+              <div className="flex items-center justify-between gap-3 border-b border-hairline pb-4">
                 <div className="flex items-center gap-2">
-                  <Layers className="size-4 text-[#F59E0B]" aria-hidden="true" />
-                  <h2 className="font-display text-base font-semibold text-[#F4F5FA]">
+                  <Layers className="size-4 text-accent" aria-hidden="true" />
+                  <h2 className="font-display text-base font-semibold text-ink">
                     Language Distribution
                   </h2>
                 </div>
-                <span className="font-mono text-xs text-[#868CA6] tabular-nums">
+                <span className="font-mono text-xs text-ink-subtle tabular-nums">
                   {languageStats.length} languages · {projects.length} repos
                 </span>
               </div>
@@ -330,23 +321,23 @@ export default function EcosystemBentoPage({
                     <button
                       type="button"
                       onClick={() => onSelectLanguageFilter(stat.language)}
-                      className="group flex w-full flex-col gap-1.5 rounded-lg p-1.5 text-left transition-colors hover:bg-[#141A29]"
+                      className="group flex w-full flex-col gap-1.5 rounded-lg p-1.5 text-left transition-colors hover:bg-surface-raised"
                     >
                       <div className="flex items-center justify-between font-mono text-xs">
-                        <span className="font-medium text-[#F4F5FA] group-hover:text-[#FCD34D]">
+                        <span className="font-medium text-ink group-hover:text-accent-soft">
                           {stat.language}
                         </span>
-                        <span className="text-[#A3A9BF] tabular-nums">
+                        <span className="text-ink-muted tabular-nums">
                           {stat.count} {stat.count === 1 ? 'repo' : 'repos'}
                         </span>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#141A29]">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-raised">
                         <motion.div
                           initial={{ width: 0 }}
                           whileInView={{ width: `${stat.percentage}%` }}
                           viewport={{ once: true }}
                           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                          className="h-full rounded-full bg-gradient-to-r from-[#F59E0B] via-[#FCD34D] to-[#38BDF8]"
+                          className="h-full rounded-full bg-gradient-to-r from-accent via-accent-soft to-signal"
                         />
                       </div>
                     </button>
@@ -355,30 +346,30 @@ export default function EcosystemBentoPage({
               </ul>
             </div>
 
-            <div className="mt-5 border-t border-[#1E263B] pt-4 font-mono text-xs text-[#868CA6]">
+            <div className="mt-5 border-t border-hairline pt-4 font-mono text-xs text-ink-subtle">
               Select any language bar to jump into the Archive filtered by that stack.
             </div>
           </article>
 
           {/* Bento Card 4: Architecture & Migration Monograph */}
-          <article className="surface-hairline flex min-w-0 flex-col justify-between rounded-2xl border border-[#1E263B] p-5 sm:p-6 lg:col-span-6">
+          <article className="surface-hairline flex min-w-0 flex-col justify-between rounded-xl border border-hairline p-5 sm:p-6 lg:col-span-6">
             <div>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E263B] pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
                 <div className="flex items-center gap-2">
-                  <GitBranch className="size-4 text-[#F59E0B]" aria-hidden="true" />
-                  <h2 className="font-display text-base font-semibold text-[#F4F5FA]">
+                  <GitBranch className="size-4 text-accent" aria-hidden="true" />
+                  <h2 className="font-display text-base font-semibold text-ink">
                     Architecture &amp; Migration
                   </h2>
                 </div>
 
-                <div className="flex items-center gap-1 rounded-lg border border-[#1E263B] bg-[#07090F] p-0.5">
+                <div className="flex items-center gap-1 rounded-lg border border-hairline bg-canvas p-0.5">
                   <button
                     type="button"
                     onClick={() => setActiveDocTab('stack')}
                     className={`rounded-md px-2.5 py-1 font-mono text-xs transition-colors whitespace-nowrap shrink-0 ${
                       activeDocTab === 'stack'
-                        ? 'bg-[#1E263B] font-semibold text-[#FCD34D]'
-                        : 'text-[#868CA6] hover:text-[#F4F5FA]'
+                        ? 'bg-hairline font-semibold text-accent-soft'
+                        : 'text-ink-subtle hover:text-ink'
                     }`}
                   >
                     Live Stack
@@ -388,8 +379,8 @@ export default function EcosystemBentoPage({
                     onClick={() => setActiveDocTab('migration')}
                     className={`rounded-md px-2.5 py-1 font-mono text-xs transition-colors whitespace-nowrap shrink-0 ${
                       activeDocTab === 'migration'
-                        ? 'bg-[#1E263B] font-semibold text-[#FCD34D]'
-                        : 'text-[#868CA6] hover:text-[#F4F5FA]'
+                        ? 'bg-hairline font-semibold text-accent-soft'
+                        : 'text-ink-subtle hover:text-ink'
                     }`}
                   >
                     Migration Note
@@ -409,20 +400,20 @@ export default function EcosystemBentoPage({
                       className="flex flex-col gap-5"
                     >
                       <div>
-                        <p className="font-mono text-xs text-[#FCD34D]">{STACK_DOC.origin}</p>
-                        <h3 className="mt-1 font-display text-xl font-bold text-[#F4F5FA]">
+                        <p className="font-mono text-xs text-accent-soft">{STACK_DOC.origin}</p>
+                        <h3 className="mt-1 font-display text-xl font-bold text-ink">
                           {STACK_DOC.title}
                         </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-[#A3A9BF]">
+                        <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                           {STACK_DOC.lead}
                         </p>
                       </div>
 
-                      <div className="border-t border-[#1E263B] pt-4">
+                      <div className="border-t border-hairline pt-4">
                         <TechStackGrid />
                       </div>
 
-                      <blockquote className="border-t border-[#1E263B] pt-4 font-display text-sm font-semibold text-[#F4F5FA]">
+                      <blockquote className="border-t border-hairline pt-4 font-display text-sm font-semibold text-ink">
                         “{STACK_DOC.mindset}”
                       </blockquote>
                     </motion.div>
@@ -436,33 +427,33 @@ export default function EcosystemBentoPage({
                       className="flex flex-col gap-5"
                     >
                       <div>
-                        <p className="font-mono text-xs text-[#FCD34D]">
+                        <p className="font-mono text-xs text-accent-soft">
                           {MIGRATION_DOC.origin}
                         </p>
-                        <h3 className="mt-1 font-display text-xl font-bold text-[#F4F5FA]">
+                        <h3 className="mt-1 font-display text-xl font-bold text-ink">
                           {MIGRATION_DOC.title}
                         </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-[#A3A9BF]">
+                        <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                           {MIGRATION_DOC.lead}
                         </p>
                       </div>
 
-                      <div className="grid gap-4 border-t border-[#1E263B] pt-4 sm:grid-cols-2">
+                      <div className="grid gap-4 border-t border-hairline pt-4 sm:grid-cols-2">
                         <div>
-                          <p className="font-mono text-xs font-medium text-[#F59E0B]">
+                          <p className="font-mono text-xs font-medium text-accent">
                             01. Why Migration Matters
                           </p>
-                          <ul className="mt-2 flex flex-col gap-1.5 text-xs text-[#C9CDE0]">
+                          <ul className="mt-2 flex flex-col gap-1.5 text-xs text-ink-secondary">
                             {MIGRATION_DOC.whyMatters.map((w) => (
                               <li key={w}>· {w}</li>
                             ))}
                           </ul>
                         </div>
                         <div>
-                          <p className="font-mono text-xs font-medium text-[#F59E0B]">
+                          <p className="font-mono text-xs font-medium text-accent">
                             02. Forms of Rebuild
                           </p>
-                          <ul className="mt-2 flex flex-col gap-1.5 text-xs text-[#C9CDE0]">
+                          <ul className="mt-2 flex flex-col gap-1.5 text-xs text-ink-secondary">
                             {MIGRATION_DOC.forms.map((f) => (
                               <li key={f}>· {f}</li>
                             ))}
@@ -470,7 +461,7 @@ export default function EcosystemBentoPage({
                         </div>
                       </div>
 
-                      <blockquote className="border-t border-[#1E263B] pt-4 font-display text-sm font-semibold text-[#F4F5FA]">
+                      <blockquote className="border-t border-hairline pt-4 font-display text-sm font-semibold text-ink">
                         “{MIGRATION_DOC.closing}”
                       </blockquote>
                     </motion.div>
@@ -479,13 +470,13 @@ export default function EcosystemBentoPage({
               </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#1E263B] pt-4 font-mono text-xs">
-              <span className="text-[#868CA6]">Source: ThanhNguyxnOrg/.github</span>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-4 font-mono text-xs">
+              <span className="text-ink-subtle">Source: ThanhNguyxnOrg/.github</span>
               <a
                 href="https://github.com/ThanhNguyxnOrg/.github"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[#FCD34D] hover:underline whitespace-nowrap"
+                className="inline-flex items-center gap-1 text-accent-soft hover:underline whitespace-nowrap"
               >
                 Read Org Docs
                 <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -495,15 +486,15 @@ export default function EcosystemBentoPage({
         </div>
 
         {/* Row 3: Full-Width Registry, Bots & Crew Ledger Table (matching Audit Logs table in reference) */}
-        <article className="surface-hairline cad-frame mt-6 overflow-hidden rounded-2xl border border-[#1E263B]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E263B] px-5 py-4 sm:px-6">
+        <article className="surface-hairline cad-frame mt-6 overflow-hidden rounded-xl border border-hairline">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-5 py-4 sm:px-6">
             <div className="flex items-center gap-2">
-              <Download className="size-4 text-[#F59E0B]" aria-hidden="true" />
-              <h2 className="font-display text-base font-semibold text-[#F4F5FA]">
+              <Download className="size-4 text-accent" aria-hidden="true" />
+              <h2 className="font-display text-base font-semibold text-ink">
                 Published Registry, Automation &amp; Crew Ledger
               </h2>
             </div>
-            <span className="font-mono text-xs text-[#868CA6] tabular-nums">
+            <span className="font-mono text-xs text-ink-subtle tabular-nums">
               {syncState.totals.packages} npm packages · {resources.length} verified entries
             </span>
           </div>
@@ -511,7 +502,7 @@ export default function EcosystemBentoPage({
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-[#1E263B] bg-[#090D16] font-mono text-[11px] text-[#868CA6]">
+                <tr className="border-b border-hairline bg-canvas-subtle font-mono text-[11px] text-ink-subtle">
                   <th scope="col" className="px-5 py-3 font-medium sm:px-6">
                     Entity
                   </th>
@@ -526,24 +517,24 @@ export default function EcosystemBentoPage({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1E263B]/80 text-xs">
+              <tbody className="divide-y divide-hairline/80 text-xs">
                 {resources.map((res) => (
                   <tr
                     key={res.label}
-                    className="transition-colors hover:bg-[#141A29]/55"
+                    className="transition-colors hover:bg-surface-raised/55"
                   >
                     <td className="px-5 py-4 sm:px-6">
-                      <p className="font-display text-sm font-semibold text-[#F4F5FA]">
+                      <p className="font-display text-sm font-semibold text-ink">
                         {res.label}
                       </p>
-                      <p className="mt-0.5 max-w-md text-xs text-[#A3A9BF]">
+                      <p className="mt-0.5 max-w-md text-xs text-ink-muted">
                         {res.description}
                       </p>
                     </td>
-                    <td className="px-4 py-4 align-top font-mono text-[#FCD34D] whitespace-nowrap">
+                    <td className="px-4 py-4 align-top font-mono text-accent-soft whitespace-nowrap">
                       {res.kind}
                     </td>
-                    <td className="px-4 py-4 align-top font-mono text-[#C9CDE0] tabular-nums whitespace-nowrap">
+                    <td className="px-4 py-4 align-top font-mono text-ink-secondary tabular-nums whitespace-nowrap">
                       {res.version ? (
                         <span>
                           {res.version}
@@ -552,7 +543,7 @@ export default function EcosystemBentoPage({
                             : ''}
                         </span>
                       ) : (
-                        <span className="text-[#868CA6]">Verified org entry</span>
+                        <span className="text-ink-subtle">Verified org entry</span>
                       )}
                     </td>
                     <td className="px-5 py-4 align-top sm:px-6">
@@ -562,11 +553,11 @@ export default function EcosystemBentoPage({
                             type="button"
                             onClick={() => handleCopyCommand(res.packageName!)}
                             aria-label={`Copy install command for ${res.packageName}`}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#2D3854] bg-[#07090F] px-2.5 py-1.5 font-mono text-[11px] text-[#FCD34D] transition-colors hover:border-[#F59E0B] whitespace-nowrap shrink-0"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-hairline-strong bg-canvas px-2.5 py-1.5 font-mono text-[11px] text-accent-soft transition-colors hover:border-accent whitespace-nowrap shrink-0"
                           >
                             {copiedPkg === res.packageName ? (
                               <>
-                                <Check className="size-3 text-[#34D399]" aria-hidden="true" />
+                                <Check className="size-3 text-positive" aria-hidden="true" />
                                 Copied
                               </>
                             ) : (
@@ -581,7 +572,7 @@ export default function EcosystemBentoPage({
                           href={res.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#2D3854] bg-[#141A29] px-3 py-1.5 font-mono text-[11px] font-medium text-[#F4F5FA] transition-colors hover:border-[#F59E0B] hover:text-[#FCD34D] whitespace-nowrap shrink-0"
+                          className="inline-flex items-center gap-1 rounded-lg border border-hairline-strong bg-surface-raised px-3 py-1.5 font-mono text-[11px] font-medium text-ink transition-colors hover:border-accent hover:text-accent-soft whitespace-nowrap shrink-0"
                         >
                           Open
                           <ExternalLink className="size-3" aria-hidden="true" />

@@ -143,7 +143,7 @@ test('mergeLiveGitHubRepos updates stars, preserves curated story, and never dup
     // Brand-new repository created in ThanhNguyxnOrg must be appended once with auto-bound assets
     {
       name: 'NovaEngine',
-      description: 'Next-gen spatial compute toolkit',
+      description: 'Spatial compute toolkit for WebGPU',
       html_url: 'https://github.com/ThanhNguyxnOrg/NovaEngine',
       homepage: 'https://thanhnguyxnorg.github.io/NovaEngine/',
       has_pages: true,
