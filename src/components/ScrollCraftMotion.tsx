@@ -326,21 +326,12 @@ export function ScrollCraftPeakChapter({
     }
   });
 
-  // Continuous GPU scroll-linked 3D fan spread
-  const leftCardX = useTransform(scrollYProgress, [0, 1], [-18, -42]);
-  const leftCardRotate = useTransform(scrollYProgress, [0, 1], [-3, -6]);
-  const rightCardX = useTransform(scrollYProgress, [0, 1], [18, 42]);
-  const rightCardRotate = useTransform(scrollYProgress, [0, 1], [3, 6]);
-  const leadScale = useTransform(scrollYProgress, [0.1, 0.5, 0.9], [0.97, 1.02, 0.98]);
-
   const selectIndex = (idx: number) => {
     setActiveIndex(((idx % deckLen) + deckLen) % deckLen);
     setManualOverride(true);
   };
 
   const currentRepo = deck[activeIndex] ?? deck[0];
-  const prevRepo = deck[(activeIndex - 1 + deckLen) % deckLen];
-  const nextRepo = deck[(activeIndex + 1) % deckLen];
 
   if (!currentRepo) return null;
 
@@ -514,90 +505,82 @@ export function ScrollCraftPeakChapter({
           </div>
         </div>
 
-        {/* Right 7 Columns: 3D Fanned Interactive Repo Deck */}
+        {/* Right 7 Columns: Persistent 6-Card 3D Fanned Deck (zero unmount/remount, 0ms instant switch) */}
         <div className="relative flex h-[320px] items-center justify-center sm:h-[370px] lg:col-span-7 xl:h-[410px]">
-          {prevRepo && prevRepo.slug !== currentRepo.slug && (
-            <motion.button
-              type="button"
-              onClick={() => selectIndex(activeIndex - 1)}
-              aria-label={`Switch to previous repository ${prevRepo.name}`}
-              style={prefersReduced ? undefined : { x: leftCardX, rotate: leftCardRotate }}
-              className="surface-hairline hidden sm:block absolute left-2 top-6 w-[60%] overflow-hidden rounded-xl border border-hairline opacity-65 transition-opacity hover:opacity-90 will-change-transform"
-            >
-              <div className="aspect-[2/1] w-full">
-                <ProjectArtwork
-                  title={prevRepo.name}
-                  image={prevRepo.image}
-                  logo={prevRepo.logo}
-                  pattern={prevRepo.pattern}
-                  accent={prevRepo.accent}
-                  className="h-full w-full"
-                />
-              </div>
-            </motion.button>
-          )}
+          {deck.map((repo, idx) => {
+            const isLead = idx === activeIndex;
+            const isPrev = idx === (activeIndex - 1 + deckLen) % deckLen && deckLen > 1;
+            const isNext = idx === (activeIndex + 1) % deckLen && deckLen > 2;
+            const isVisible = isLead || isPrev || isNext;
 
-          {nextRepo && nextRepo.slug !== currentRepo.slug && (
-            <motion.button
-              type="button"
-              onClick={() => selectIndex(activeIndex + 1)}
-              aria-label={`Switch to next repository ${nextRepo.name}`}
-              style={prefersReduced ? undefined : { x: rightCardX, rotate: rightCardRotate }}
-              className="surface-hairline hidden sm:block absolute right-2 bottom-6 w-[60%] overflow-hidden rounded-xl border border-hairline opacity-65 transition-opacity hover:opacity-90 will-change-transform"
-            >
-              <div className="aspect-[2/1] w-full">
-                <ProjectArtwork
-                  title={nextRepo.name}
-                  image={nextRepo.image}
-                  logo={nextRepo.logo}
-                  pattern={nextRepo.pattern}
-                  accent={nextRepo.accent}
-                  className="h-full w-full"
-                />
-              </div>
-            </motion.button>
-          )}
-
-          <AnimatePresence mode="wait">
-            <motion.button
-              key={`${currentRepo.slug}-${shuffleSeed}`}
-              type="button"
-              onClick={() => onInspectDossier(currentRepo)}
-              initial={prefersReduced ? false : { opacity: 0, scale: 0.94, y: 12, rotate: -1.5 }}
-              animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
-              exit={prefersReduced ? undefined : { opacity: 0, scale: 0.94, y: -12, rotate: 1.5 }}
-              transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
-              style={prefersReduced ? undefined : { scale: leadScale }}
-              className="surface-hairline overlay-elevation cad-frame group relative z-10 w-full max-w-[540px] overflow-hidden rounded-xl text-left will-change-transform sm:w-[78%]"
-            >
-              <div className="media-inset-ring relative aspect-[2/1] w-full overflow-hidden border-b border-hairline">
-                <ProjectArtwork
-                  title={currentRepo.name}
-                  image={currentRepo.image}
-                  logo={currentRepo.logo}
-                  pattern={currentRepo.pattern}
-                  accent={currentRepo.accent}
-                  className="h-full w-full"
-                />
-              </div>
-              <div className="flex items-center justify-between gap-4 bg-surface/95 px-4 py-3">
-                <div className="min-w-0">
-                  <p className="truncate font-display text-base font-bold text-ink group-hover:text-accent-soft">
-                    {currentRepo.name}
-                  </p>
-                  <p className="truncate font-mono text-[11px] text-ink-muted">
-                    {currentRepo.category} · {currentRepo.language}
-                  </p>
+            return (
+              <motion.button
+                key={repo.slug}
+                type="button"
+                tabIndex={isVisible ? 0 : -1}
+                aria-hidden={!isVisible}
+                aria-label={
+                  isLead
+                    ? `Inspect ${repo.name} dossier`
+                    : `Bring ${repo.name} to front`
+                }
+                onClick={() => {
+                  if (isLead) onInspectDossier(repo);
+                  else selectIndex(idx);
+                }}
+                initial={false}
+                animate={
+                  isLead
+                    ? { opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }
+                    : isPrev
+                      ? { opacity: 0.62, x: -72, y: -22, scale: 0.82, rotate: -5 }
+                      : isNext
+                        ? { opacity: 0.62, x: 72, y: 22, scale: 0.82, rotate: 5 }
+                        : { opacity: 0, x: 0, y: 12, scale: 0.78, rotate: 0 }
+                }
+                transition={{
+                  duration: prefersReduced ? 0 : 0.28,
+                  ease: EASE_OUT_EXPO,
+                }}
+                style={{
+                  zIndex: isLead ? 20 : isVisible ? 10 : 0,
+                  pointerEvents: isVisible ? 'auto' : 'none',
+                }}
+                className={`surface-hairline group absolute w-full max-w-[540px] overflow-hidden rounded-xl text-left will-change-transform sm:w-[78%] ${
+                  isLead
+                    ? 'overlay-elevation cad-frame'
+                    : 'hidden border border-hairline hover:opacity-90 sm:block'
+                }`}
+              >
+                <div className="media-inset-ring relative aspect-[2/1] w-full overflow-hidden border-b border-hairline">
+                  <ProjectArtwork
+                    title={repo.name}
+                    image={repo.image}
+                    logo={repo.logo}
+                    pattern={repo.pattern}
+                    accent={repo.accent}
+                    className="h-full w-full"
+                  />
                 </div>
-                <span
-                  aria-hidden="true"
-                  className="inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-hairline-strong bg-surface-raised text-ink-muted transition-colors group-hover:border-accent group-hover:text-accent-soft"
-                >
-                  <ArrowUpRight className="size-3.5" />
-                </span>
-              </div>
-            </motion.button>
-          </AnimatePresence>
+                <div className="flex items-center justify-between gap-4 bg-surface/95 px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-base font-bold text-ink group-hover:text-accent-soft">
+                      {repo.name}
+                    </p>
+                    <p className="truncate font-mono text-[11px] text-ink-muted">
+                      {repo.category} · {repo.language}
+                    </p>
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-hairline-strong bg-surface-raised text-ink-muted transition-colors group-hover:border-accent group-hover:text-accent-soft"
+                  >
+                    <ArrowUpRight className="size-3.5" />
+                  </span>
+                </div>
+              </motion.button>
+            );
+          })}
         </div>
       </div>
     </section>

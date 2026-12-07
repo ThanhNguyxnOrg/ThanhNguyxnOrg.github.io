@@ -1,52 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Activity, CheckCircle2, Cpu, GitBranch, Terminal } from 'lucide-react';
+import type { OrgProject } from '../data/orgData';
 import type { LanguageStat } from '../utils/projectLogic';
 
 const EASE_OUT: [number, number, number, number] = [0.2, 0.8, 0.2, 1];
-
-const CLI_SCENES = [
-  {
-    tool: 'blendops',
-    cmd: 'npx blendops run --headless --scene studio.blend',
-    lines: [
-      '✓ MCP runtime attached (Blender 4.3 headless)',
-      '✓ 12 procedural nodes validated in 42ms',
-      '✓ Frame 001..060 exported → ./renders/studio.webp',
-    ],
-    latency: '42 ms',
-  },
-  {
-    tool: 'archpulse',
-    cmd: 'npx archpulse scan ./src --strict',
-    lines: [
-      '✓ Parsed 64 TypeScript modules across 4 clusters',
-      '✓ 0 circular imports · 0 boundary violations',
-      '✓ Architecture score: 98 / 100 (verified)',
-    ],
-    latency: '19 ms',
-  },
-  {
-    tool: 'lagvex',
-    cmd: 'lagvex relay --iface wintun0 --split-tunnel',
-    lines: [
-      '✓ WinTun adapter bound (MTU 1420, IPv4/IPv6)',
-      '✓ Median relay ping stabilized at 12 ms',
-      '✓ Jitter reduced by 90% under load',
-    ],
-    latency: '12 ms',
-  },
-  {
-    tool: 'cp-sync',
-    cmd: 'cp-sync pull --sources cf,lc,atcoder',
-    lines: [
-      '✓ Authenticated 3 competitive programming feeds',
-      '✓ 14 new accepted solutions normalized & indexed',
-      '✓ Git commit + metadata manifest synced',
-    ],
-    latency: '68 ms',
-  },
-];
 
 /**
  * Reel 01: Live Sync Signal Hub (taste-skill diagrams.md — hub with 3 parallel pulsing lanes)
@@ -307,21 +265,47 @@ function PipelinePulseReel({
 }
 
 /**
- * Reel 02: Cycling Autonomous CLI & MCP Build Loop (taste-skill motion.md: 3.2s card loop)
+ * Reel 02: Auto-Synced Live Repository Telemetry Terminal (cycles dynamically through real repos)
  */
-function LiveBuildTerminalReel({ prefersReduced }: { prefersReduced: boolean }) {
+function LiveBuildTerminalReel({
+  projects,
+  prefersReduced,
+}: {
+  projects: OrgProject[];
+  prefersReduced: boolean;
+}) {
+  const scenes = useMemo(() => {
+    const clean = projects.filter((p) => p.slug !== 'thanhnguyxnorg.github.io');
+    const sorted = [...clean].sort(
+      (a, b) => b.stars - a.stars || b.pushedAt.localeCompare(a.pushedAt),
+    );
+    const pick = sorted.slice(0, 4);
+    return pick.map((repo) => ({
+      tool: repo.name,
+      badge: `${repo.language} · ★ ${repo.stars}`,
+      cmd: `gh repo view ThanhNguyxnOrg/${repo.name}`,
+      lines: [
+        `✓ Category: ${repo.category} · License: ${repo.license}`,
+        `✓ Last push: ${repo.pushedAt.slice(0, 10)}${repo.demoUrl ? ' · Live Demo ready' : ''}`,
+        `✓ ${repo.blurb}`,
+      ],
+    }));
+  }, [projects]);
+
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+  const safeLen = Math.max(1, scenes.length);
 
   useEffect(() => {
-    if (prefersReduced || paused) return;
+    if (prefersReduced || paused || safeLen <= 1) return;
     const id = window.setInterval(() => {
-      setIdx((prev) => (prev + 1) % CLI_SCENES.length);
+      setIdx((prev) => (prev + 1) % safeLen);
     }, 3400);
     return () => window.clearInterval(id);
-  }, [prefersReduced, paused]);
+  }, [prefersReduced, paused, safeLen]);
 
-  const scene = CLI_SCENES[idx];
+  const scene = scenes[idx % safeLen];
+  if (!scene) return null;
 
   return (
     <div
@@ -330,14 +314,14 @@ function LiveBuildTerminalReel({ prefersReduced }: { prefersReduced: boolean }) 
       className="instrument-bezel relative flex h-[212px] w-full flex-col justify-between overflow-hidden rounded-xl p-4 font-mono text-[11px]"
     >
       <div className="flex items-center justify-between border-b border-hairline pb-2.5">
-        <div className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-accent" aria-hidden="true" />
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-accent-soft">
-            {scene.tool} · live loop
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="size-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+          <span className="truncate text-[10px] font-semibold uppercase tracking-wider text-accent-soft">
+            {scene.tool} · live sync
           </span>
         </div>
-        <span className="rounded bg-surface-raised px-1.5 py-0.5 text-[10px] text-signal tabular-nums">
-          {scene.latency}
+        <span className="shrink-0 rounded bg-surface-raised px-1.5 py-0.5 text-[10px] text-signal tabular-nums">
+          {scene.badge}
         </span>
       </div>
 
@@ -368,7 +352,7 @@ function LiveBuildTerminalReel({ prefersReduced }: { prefersReduced: boolean }) 
                 key={line}
                 initial={prefersReduced ? false : { opacity: 0, x: -6 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.2, delay: prefersReduced ? 0 : 0.12 + i * 0.14 }}
+                transition={{ duration: 0.2, delay: prefersReduced ? 0 : 0.1 + i * 0.1 }}
                 className="truncate text-[10.5px] text-ink-muted"
               >
                 <span className="text-positive">{line.slice(0, 1)}</span>
@@ -380,16 +364,16 @@ function LiveBuildTerminalReel({ prefersReduced }: { prefersReduced: boolean }) 
       </div>
 
       <div className="flex items-center gap-1.5 pt-1">
-        {CLI_SCENES.map((item, i) => (
+        {scenes.map((item, i) => (
           <button
             key={item.tool}
             type="button"
             onClick={() => setIdx(i)}
-            aria-label={`Preview ${item.tool} CLI loop`}
+            aria-label={`Preview ${item.tool} live telemetry`}
             className="h-1 flex-1 overflow-hidden rounded-full bg-hairline"
           >
             <motion.div
-              animate={{ scaleX: i === idx ? 1 : 0 }}
+              animate={{ scaleX: i === idx % safeLen ? 1 : 0 }}
               transition={{ duration: 0.28, ease: EASE_OUT }}
               className="h-full origin-left bg-accent"
             />
@@ -401,7 +385,7 @@ function LiveBuildTerminalReel({ prefersReduced }: { prefersReduced: boolean }) 
 }
 
 /**
- * Reel 03: Polyglot Signal Spectrum Loop (real language breakdown with live harmonic bars)
+ * Reel 03: Polyglot Signal Spectrum Loop (real language breakdown with instant visible bars)
  */
 function PolyglotSpectrumReel({
   languageStats,
@@ -434,13 +418,9 @@ function PolyglotSpectrumReel({
             <div key={item.language} className="flex items-center gap-2.5 text-[10.5px]">
               <span className="w-20 shrink-0 truncate text-ink-secondary">{item.language}</span>
               <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-surface-raised">
-                <motion.div
-                  initial={prefersReduced ? false : { scaleX: 0 }}
-                  whileInView={{ scaleX: 1 }}
-                  viewport={{ once: true, amount: 0.1 }}
-                  transition={{ duration: 0.55, delay: i * 0.06, ease: EASE_OUT }}
+                <div
                   style={{ width: `${pct}%` }}
-                  className="h-full origin-left rounded-full bg-gradient-to-r from-accent to-signal"
+                  className="h-full rounded-full bg-gradient-to-r from-accent to-signal transition-[width] duration-500"
                 />
                 {!prefersReduced && (
                   <motion.div
@@ -452,7 +432,7 @@ function PolyglotSpectrumReel({
                       ease: 'linear',
                       delay: i * 0.25,
                     }}
-                    className="pointer-events-none absolute inset-y-0 w-10 bg-gradient-to-r from-transparent via-white/35 to-transparent"
+                    className="pointer-events-none absolute inset-y-0 w-10 bg-gradient-to-r from-transparent via-white/30 to-transparent"
                   />
                 )}
               </div>
@@ -474,10 +454,12 @@ function PolyglotSpectrumReel({
 }
 
 export function MotionArchitectureSection({
+  projects,
   repoCount,
   demoCount,
   languageStats,
 }: {
+  projects: OrgProject[];
   repoCount: number;
   demoCount: number;
   languageStats: LanguageStat[];
@@ -500,12 +482,12 @@ export function MotionArchitectureSection({
               Systems in continuous motion.
             </h2>
             <p className="mt-3 max-w-[58ch] text-base leading-relaxed text-ink-muted">
-              Every pipeline, CLI build loop, and polyglot telemetry stream runs live in the open —
-              rendered as lightweight 60fps interactive motion reels instead of static screenshots.
+              Every pipeline, repository feed, and polyglot telemetry stream stays 100% auto-synced
+              from GitHub and npm — rendered as lightweight 60fps interactive motion reels.
             </p>
           </div>
           <span className="font-mono text-xs text-ink-subtle">
-            3 live loops · Hover terminal to pause
+            3 auto-synced loops · Hover terminal to pause
           </span>
         </div>
 
@@ -532,9 +514,9 @@ export function MotionArchitectureSection({
             </div>
           </article>
 
-          {/* Card 2: Live CLI / MCP Build Loop */}
+          {/* Card 2: Auto-Synced Live Repo Terminal */}
           <article className="surface-hairline surface-hairline-interactive cell-top-beam flex flex-col justify-between gap-5 rounded-xl border border-hairline p-5">
-            <LiveBuildTerminalReel prefersReduced={prefersReduced} />
+            <LiveBuildTerminalReel projects={projects} prefersReduced={prefersReduced} />
             <div>
               <div className="flex items-center gap-2 font-mono text-xs text-signal">
                 <Terminal className="size-3.5" aria-hidden="true" />

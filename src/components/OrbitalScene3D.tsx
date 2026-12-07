@@ -179,12 +179,18 @@ export default function OrbitalScene3D({
   const canvasMountRef = useRef<HTMLDivElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
 
-  const [finish, setFinish] = useState<MaterialFinish>('obsidian-gold');
-  const [cameraPreset, setCameraPreset] = useState<CameraPreset>('overview');
+  const [finish, setFinish] = useState<MaterialFinish>(() => {
+    const finishes: MaterialFinish[] = ['obsidian-gold', 'brushed-titanium', 'optical-crystal'];
+    return finishes[Math.floor(Math.random() * finishes.length)];
+  });
+  const [cameraPreset, setCameraPreset] = useState<CameraPreset>(() => {
+    const presets: CameraPreset[] = ['overview', 'horizon', 'core'];
+    return presets[Math.floor(Math.random() * presets.length)];
+  });
   const [clusterFilter, setClusterFilter] = useState<ClusterFilter>('all');
   const [explodeFactor, setExplodeFactor] = useState<number>(0);
   const [paused, setPaused] = useState<boolean>(false);
-  const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
+  const [dockCollapsed, setDockCollapsed] = useState<boolean>(true);
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
   const [contextLost, setContextLost] = useState<boolean>(false);
   const [useFallback, setUseFallback] = useState(() => !supportsWebGL());

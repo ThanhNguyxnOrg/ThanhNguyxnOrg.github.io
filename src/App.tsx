@@ -709,8 +709,9 @@ export default function App() {
           languageCount={liveLanguageStats.length}
         />
 
-        {/* 3 Live 60fps Motion Architecture Reels (Alabaster Band) */}
+        {/* 3 Live 60fps Auto-Synced Motion Architecture Reels */}
         <MotionArchitectureSection
+          projects={activeProjects}
           repoCount={activeProjects.length}
           demoCount={syncState.totals.demos}
           languageStats={liveLanguageStats}
