@@ -101,12 +101,12 @@ export default function JourneyAndStackSection({
                 {ORG_PRINCIPLES.map((item, idx) => (
                   <motion.li
                     key={item.index}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-40px' }}
+                    viewport={{ once: true, amount: 0.01 }}
                     transition={{
-                      duration: prefersReducedMotion ? 0 : 0.4,
-                      delay: prefersReducedMotion ? 0 : idx * 0.05,
+                      duration: prefersReducedMotion ? 0 : 0.24,
+                      delay: prefersReducedMotion ? 0 : idx * 0.03,
                       ease: [0.16, 1, 0.3, 1],
                     }}
                     className="group/cell border-b border-hairline sm:odd:border-r lg:border-b-0 lg:border-r lg:last:border-r-0"

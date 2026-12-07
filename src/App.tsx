@@ -113,6 +113,7 @@ export default function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
   const [copiedOrgUrl, setCopiedOrgUrl] = useState<boolean>(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState<boolean>(false);
+  const [logoFailed, setLogoFailed] = useState<boolean>(false);
   const heroSectionRef = useRef<HTMLElement>(null);
 
   // Hero multi-plane depth (scroll-craft hero-depth.md: copy stays 1x, 3D stage & backdrop drift subtly)
@@ -270,7 +271,7 @@ export default function App() {
       </a>
 
       {/* Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-40 border-b border-hairline/90 bg-canvas/92 backdrop-blur-md">
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-hairline/90 bg-canvas/95">
         <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:gap-8 lg:px-10">
           {/* Zone 1: Single text element Brand Wordmark */}
           <button
@@ -470,7 +471,7 @@ export default function App() {
         <ScrollProgressBar />
       </header>
 
-      <main id="main-content">
+      <main id="main-content" className="pt-16">
         <div key={activePage}>
         {activePage === 'overview' && (
           <>
@@ -494,16 +495,28 @@ export default function App() {
                 <motion.div
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: prefersReducedMotion ? 0 : 0.42, ease: [0.23, 1, 0.32, 1] }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.34, ease: [0.23, 1, 0.32, 1] }}
                   className="flex items-center gap-3"
                 >
-                  <img
-                    src="/logo.png"
-                    alt="ThanhNguyxnOrg emblem"
-                    width={40}
-                    height={30}
-                    className="h-7 w-auto shrink-0 rounded-md border border-hairline-strong"
-                  />
+                  {logoFailed ? (
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex h-7 w-9 shrink-0 items-center justify-center rounded-md border border-hairline-strong bg-surface font-mono text-[11px] font-bold text-accent"
+                    >
+                      TN
+                    </span>
+                  ) : (
+                    <img
+                      src="/logo.png"
+                      alt="ThanhNguyxnOrg emblem"
+                      width={40}
+                      height={30}
+                      loading="eager"
+                      decoding="async"
+                      onError={() => setLogoFailed(true)}
+                      className="h-7 w-auto shrink-0 rounded-md border border-hairline-strong"
+                    />
+                  )}
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-accent-soft">
                     <span>Independent Practice</span>
                     <span aria-hidden="true">·</span>

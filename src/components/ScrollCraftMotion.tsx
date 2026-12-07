@@ -13,13 +13,21 @@ import {
   motion,
   useInView,
   useMotionValue,
-  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
 } from 'motion/react';
-import { ArrowRight, ArrowUpRight, Eye, Layers, Shuffle, Star } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  Layers,
+  Shuffle,
+  Star,
+} from 'lucide-react';
 import type { OrgProject } from '../data/orgData';
 import {
   groupProjectsByCluster,
@@ -83,20 +91,19 @@ export function KineticHeadline({
   return (
     <h1 className={className}>
       {lines.map((line, idx) => (
-        <span key={line.text} className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
-          <motion.span
-            className={`block ${line.className ?? ''}`}
-            initial={prefersReduced ? false : { y: '105%', opacity: 0.01 }}
-            animate={{ y: '0%', opacity: 1 }}
-            transition={{
-              duration: prefersReduced ? 0 : 0.62,
-              delay: prefersReduced ? 0 : idx * 0.075,
-              ease: EASE_OUT_EXPO,
-            }}
-          >
-            {line.text}
-          </motion.span>
-        </span>
+        <motion.span
+          key={line.text}
+          className={`block ${line.className ?? ''}`}
+          initial={prefersReduced ? false : { y: 10, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{
+            duration: prefersReduced ? 0 : 0.34,
+            delay: prefersReduced ? 0 : idx * 0.05,
+            ease: EASE_OUT_EXPO,
+          }}
+        >
+          {line.text}
+        </motion.span>
       ))}
     </h1>
   );
@@ -314,32 +321,37 @@ export function ScrollCraftPeakChapter({
 
   const { scrollYProgress } = useScroll({
     target: stageRef,
-    offset: ['start start', 'end end'],
+    offset: ['start end', 'end start'],
   });
 
-  // Single source of truth for active beat (prevents overlapping layers, click-stealing, and rail desync)
+  // Single source of truth for active beat (zero sticky traps, zero blank voids)
   const [activeBeat, setActiveBeat] = useState<0 | 1 | 2>(0);
-  useMotionValueEvent(scrollYProgress, 'change', (v) => {
-    const next: 0 | 1 | 2 = v < 0.34 ? 0 : v < 0.68 ? 1 : 2;
-    setActiveBeat((prev) => (prev === next ? prev : next));
-  });
+  const [isPaused, setIsPaused] = useState(false);
+  const isStageInView = useInView(stageRef, { amount: 0.35 });
 
-  // 3D Fanned Deck continuous scroll-linked parallax inside Beat 01
-  const backCardX = useTransform(scrollYProgress, [0, 0.34], [-18, -44]);
-  const backCardRotate = useTransform(scrollYProgress, [0, 0.34], [-3, -6]);
-  const rightCardX = useTransform(scrollYProgress, [0, 0.34], [18, 44]);
-  const rightCardRotate = useTransform(scrollYProgress, [0, 0.34], [3, 6]);
-  const leadDeckScale = useTransform(scrollYProgress, [0, 0.34], [1, 1.025]);
+  useEffect(() => {
+    if (prefersReduced || !isDesktop || isPaused || !isStageInView) return;
+    const id = window.setInterval(() => {
+      setActiveBeat((prev) => ((prev + 1) % 3) as 0 | 1 | 2);
+    }, 6500);
+    return () => window.clearInterval(id);
+  }, [prefersReduced, isDesktop, isPaused, isStageInView]);
+
+  // 3D Fanned Deck continuous scroll-linked parallax as the section moves through viewport
+  const backCardX = useTransform(scrollYProgress, [0.1, 0.9], [-18, -42]);
+  const backCardRotate = useTransform(scrollYProgress, [0.1, 0.9], [-3, -6]);
+  const rightCardX = useTransform(scrollYProgress, [0.1, 0.9], [18, 42]);
+  const rightCardRotate = useTransform(scrollYProgress, [0.1, 0.9], [3, 6]);
+  const leadDeckScale = useTransform(scrollYProgress, [0.1, 0.9], [0.99, 1.02]);
 
   const jumpToBeat = (beat: 0 | 1 | 2) => {
     setActiveBeat(beat);
-    const el = stageRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const docTop = window.scrollY + rect.top;
-    const travel = Math.max(1, el.offsetHeight - window.innerHeight);
-    const fraction = beat === 0 ? 0.04 : beat === 1 ? 0.5 : 0.92;
-    window.scrollTo({ top: Math.round(docTop + travel * fraction), behavior: 'smooth' });
+    setIsPaused(true);
+  };
+
+  const stepBeat = (delta: -1 | 1) => {
+    setActiveBeat((prev) => (((prev + delta) + 3) % 3) as 0 | 1 | 2);
+    setIsPaused(true);
   };
 
   const topLangs = languageStats.slice(0, 6);
@@ -388,9 +400,11 @@ export function ScrollCraftPeakChapter({
     <section
       ref={stageRef}
       aria-label="Scroll-driven engineering observatory"
-      className="relative h-[180vh] border-b border-hairline bg-canvas"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      className="relative overflow-x-clip border-b border-hairline bg-canvas py-16 lg:py-20"
     >
-      <div className="sticky top-16 flex h-[calc(100svh-4rem)] max-h-[800px] min-h-[500px] w-full items-center overflow-hidden py-6">
+      <div className="relative flex min-h-[460px] w-full items-center">
         {/* Background Atmospheric Radial Light */}
         <div
           aria-hidden="true"
@@ -502,36 +516,56 @@ export function ScrollCraftPeakChapter({
               </AnimatePresence>
             </div>
 
-            {/* Always-Synced Interactive 3-Beat Chapter Rail */}
-            <div className="grid max-w-sm grid-cols-3 gap-3 border-t border-hairline pt-4 font-mono text-[10px]">
-              {(
-                [
-                  { id: 0 as const, label: '01 · Flagships', color: 'bg-accent', text: 'text-accent-soft' },
-                  { id: 1 as const, label: '02 · Polyglot', color: 'bg-signal', text: 'text-signal' },
-                  { id: 2 as const, label: '03 · Live Demos', color: 'bg-positive', text: 'text-positive' },
-                ] as const
-              ).map((tab) => {
-                const isDoneOrActive = activeBeat >= tab.id;
-                const isCurrent = activeBeat === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => jumpToBeat(tab.id)}
-                    aria-current={isCurrent ? 'step' : undefined}
-                    className={`text-left transition-colors ${isCurrent ? tab.text : 'text-ink-subtle hover:text-ink'}`}
-                  >
-                    <div className="h-[2px] w-full overflow-hidden bg-hairline">
-                      <motion.div
-                        animate={{ scaleX: isDoneOrActive ? 1 : 0 }}
-                        transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
-                        className={`h-full origin-left ${tab.color}`}
-                      />
-                    </div>
-                    <span className="mt-1.5 block">{tab.label}</span>
-                  </button>
-                );
-              })}
+            {/* Always-Synced Interactive 3-Beat Chapter Rail + Step Controls */}
+            <div className="flex items-end gap-4 border-t border-hairline pt-4">
+              <div className="grid flex-1 max-w-sm grid-cols-3 gap-3 font-mono text-[10px]">
+                {(
+                  [
+                    { id: 0 as const, label: '01 · Flagships', color: 'bg-accent', text: 'text-accent-soft' },
+                    { id: 1 as const, label: '02 · Polyglot', color: 'bg-signal', text: 'text-signal' },
+                    { id: 2 as const, label: '03 · Live Demos', color: 'bg-positive', text: 'text-positive' },
+                  ] as const
+                ).map((tab) => {
+                  const isDoneOrActive = activeBeat >= tab.id;
+                  const isCurrent = activeBeat === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => jumpToBeat(tab.id)}
+                      aria-current={isCurrent ? 'step' : undefined}
+                      className={`text-left transition-colors ${isCurrent ? tab.text : 'text-ink-subtle hover:text-ink'}`}
+                    >
+                      <div className="h-[2px] w-full overflow-hidden bg-hairline">
+                        <motion.div
+                          animate={{ scaleX: isDoneOrActive ? 1 : 0 }}
+                          transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
+                          className={`h-full origin-left ${tab.color}`}
+                        />
+                      </div>
+                      <span className="mt-1.5 block">{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => stepBeat(-1)}
+                  aria-label="Previous observatory beat"
+                  className="press-tactile inline-flex size-8 items-center justify-center rounded-lg border border-hairline-strong bg-surface text-ink-muted hover:border-accent hover:text-ink"
+                >
+                  <ChevronLeft className="size-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepBeat(1)}
+                  aria-label="Next observatory beat"
+                  className="press-tactile inline-flex size-8 items-center justify-center rounded-lg border border-hairline-strong bg-surface text-ink-muted hover:border-accent hover:text-ink"
+                >
+                  <ChevronRight className="size-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </div>
 

@@ -226,12 +226,12 @@ export default function FeaturedSection({
             return (
               <motion.div
                 key={project.slug}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
+                viewport={{ once: true, amount: 0.01 }}
                 transition={{
-                  duration: prefersReducedMotion ? 0 : 0.42,
-                  delay: prefersReducedMotion ? 0 : Math.min(index * 0.05, 0.2),
+                  duration: prefersReducedMotion ? 0 : 0.24,
+                  delay: prefersReducedMotion ? 0 : Math.min(index * 0.03, 0.12),
                   ease: [0.16, 1, 0.3, 1],
                 }}
                 className={`min-w-0 ${spanClass}`}
