@@ -1036,7 +1036,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     accent: 'secondary',
     pattern: 'grid',
     logo: '/logo.webp',
-    image: '/brand/org-github.webp',
+    image: '/brand/thanhnguyxnorg-github-io.webp',
   },
   {
     name: '.github',
@@ -1061,7 +1061,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     accent: 'secondary',
     pattern: 'wave',
     logo: '/logo.webp',
-    image: '/brand/org-github.webp',
+    image: '/brand/dot-github.webp',
   },
 ];
 

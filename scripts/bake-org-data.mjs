@@ -120,10 +120,16 @@ async function scanDirectoryFiles(dirPath) {
 function findMatchingAsset(files, repoName, baseUrlPath, kind = 'brand') {
   const lowerName = repoName.toLowerCase();
 
-  // Meta repositories fallback to org brand cover & logo if no dedicated file is dropped
+  // Meta repositories use their dedicated brand covers if present, falling back to org-github.webp
   if (lowerName === '.github' || lowerName === 'thanhnguyxnorg.github.io') {
-    if (kind === 'brand' && files.some((f) => f.toLowerCase() === 'org-github.webp')) {
-      return '/brand/org-github.webp';
+    if (kind === 'brand') {
+      const dedicated = lowerName === '.github' ? 'dot-github.webp' : 'thanhnguyxnorg-github-io.webp';
+      if (files.some((f) => f.toLowerCase() === dedicated)) {
+        return `/brand/${dedicated}`;
+      }
+      if (files.some((f) => f.toLowerCase() === 'org-github.webp')) {
+        return '/brand/org-github.webp';
+      }
     }
     if (kind === 'logo') {
       return '/logo.webp';

@@ -225,6 +225,14 @@ export function ProjectArtwork({
   const [imgIndex, setImgIndex] = useState(0);
   const [logoIndex, setLogoIndex] = useState(0);
 
+  useEffect(() => {
+    setImgIndex(0);
+  }, [image, title]);
+
+  useEffect(() => {
+    setLogoIndex(0);
+  }, [logo, title]);
+
   const activeImage = imgIndex < imageCandidates.length ? imageCandidates[imgIndex] : null;
   const activeLogo = logoIndex < logoCandidates.length ? logoCandidates[logoIndex] : null;
 
