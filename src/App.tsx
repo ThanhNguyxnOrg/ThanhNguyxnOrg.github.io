@@ -274,30 +274,30 @@ export default function App() {
         Skip to main content
       </a>
 
-      {/* Strict 3-Zone Top Bar Contract */}
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-hairline/90 bg-canvas/95">
-        <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:gap-8 lg:px-10">
-          {/* Zone 1: Single text element Brand Wordmark */}
+      {/* Floating Centered Obsidian Pill Navbar (Taste-Skill signature bar) */}
+      <header className="pointer-events-none fixed inset-x-0 top-3 z-40 px-3 sm:px-6">
+        <div className="pointer-events-auto mx-auto flex h-13 w-full max-w-[960px] items-center justify-between gap-2 rounded-full border border-white/15 bg-[oklch(15%_0.018_38/0.92)] px-4 text-white shadow-[0_14px_34px_-10px_rgba(20,10,4,0.45)] sm:px-5">
+          {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
             onClick={() => navigateToPage('overview')}
-            className="font-display text-base font-bold tracking-tight text-ink transition-colors hover:text-accent-soft sm:text-lg whitespace-nowrap shrink-0"
+            className="font-display text-sm font-semibold tracking-tight text-white transition-colors hover:text-[oklch(82%_0.15_46)] sm:text-base whitespace-nowrap shrink-0"
           >
             ThanhNguyxnOrg
           </button>
 
-          {/* Zone 2: 5 concise single-line navigation links with shared-element spring rail */}
+          {/* Zone 2: 5 concise single-line navigation links */}
           <LayoutGroup id="primary-nav">
           <nav
             aria-label="Primary Navigation"
-            className="hidden items-center gap-3 text-xs font-medium text-ink-muted md:flex lg:gap-7 lg:text-sm"
+            className="hidden items-center gap-3 text-xs font-medium text-white/75 md:flex lg:gap-6 lg:text-[13px]"
           >
             <button
               type="button"
               onClick={() => navigateToPage('overview')}
               aria-current={activePage === 'overview' ? 'page' : undefined}
               className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
-                activePage === 'overview' ? 'text-accent-soft' : 'hover:text-ink'
+                activePage === 'overview' ? 'text-white' : 'hover:text-white'
               }`}
             >
               Overview
@@ -305,21 +305,21 @@ export default function App() {
                 <motion.span
                   layoutId="nav-active-rail"
                   transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                  className="absolute right-0 -bottom-1 left-0 h-[2px] rounded-full bg-accent"
+                  className="absolute right-0 -bottom-1 left-0 h-[2px] rounded-full bg-[oklch(72%_0.20_38)]"
                 />
               )}
             </button>
             <button
               type="button"
               onClick={() => navigateToPage('overview', 'projects')}
-              className="py-1 transition-colors hover:text-ink whitespace-nowrap shrink-0"
+              className="py-1 transition-colors hover:text-white whitespace-nowrap shrink-0"
             >
               Featured
             </button>
             <button
               type="button"
               onClick={() => navigateToPage('overview', 'journey')}
-              className="py-1 transition-colors hover:text-ink whitespace-nowrap shrink-0"
+              className="py-1 transition-colors hover:text-white whitespace-nowrap shrink-0"
             >
               Journey
             </button>
@@ -328,7 +328,7 @@ export default function App() {
               onClick={() => navigateToPage('ecosystem')}
               aria-current={activePage === 'ecosystem' ? 'page' : undefined}
               className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
-                activePage === 'ecosystem' ? 'text-accent-soft' : 'hover:text-ink'
+                activePage === 'ecosystem' ? 'text-white' : 'hover:text-white'
               }`}
             >
               Stack &amp; Sync
@@ -336,7 +336,7 @@ export default function App() {
                 <motion.span
                   layoutId="nav-active-rail"
                   transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                  className="absolute right-0 -bottom-1 left-0 h-[2px] rounded-full bg-accent"
+                  className="absolute right-0 -bottom-1 left-0 h-[2px] rounded-full bg-[oklch(72%_0.20_38)]"
                 />
               )}
             </button>
@@ -345,7 +345,7 @@ export default function App() {
               onClick={() => navigateToPage('archive')}
               aria-current={activePage === 'archive' ? 'page' : undefined}
               className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
-                activePage === 'archive' ? 'text-accent-soft' : 'hover:text-ink'
+                activePage === 'archive' ? 'text-white' : 'hover:text-white'
               }`}
             >
               Archive
@@ -353,47 +353,44 @@ export default function App() {
                 <motion.span
                   layoutId="nav-active-rail"
                   transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                  className="absolute right-0 -bottom-1 left-0 h-[2px] rounded-full bg-accent"
+                  className="absolute right-0 -bottom-1 left-0 h-[2px] rounded-full bg-[oklch(72%_0.20_38)]"
                 />
               )}
             </button>
           </nav>
           </LayoutGroup>
 
-          {/* Zone 3: Quick Jump (⌘K) + 1 Primary CTA + Mobile Toggle */}
+          {/* Zone 3: Quick Jump + Crisp White Pill CTA + Mobile Toggle */}
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
               aria-label="Open quick jump and repository search (Command K)"
-              className="inline-flex items-center gap-2 rounded-lg border border-hairline-strong bg-surface px-2.5 py-1.5 font-mono text-xs text-ink-muted transition-colors hover:border-accent hover:text-ink lg:py-2 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-2.5 py-1.5 font-mono text-[11px] text-white/80 transition-colors hover:border-white/35 hover:text-white whitespace-nowrap shrink-0"
             >
-              <Search className="size-3.5 text-accent" aria-hidden="true" />
-              <span className="hidden lg:inline">Quick Jump</span>
-              <kbd className="hidden rounded border border-hairline bg-canvas px-1.5 py-0.5 text-[10px] text-ink-subtle lg:inline">
-                ⌘K
-              </kbd>
+              <Search className="size-3.5 text-[oklch(76%_0.18_42)]" aria-hidden="true" />
+              <kbd className="hidden text-[10px] text-white/65 lg:inline">⌘K</kbd>
             </button>
             <a
               href={ORG_METADATA.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-ink-inverse transition-colors hover:bg-accent-soft sm:inline-flex lg:px-4 lg:py-2 whitespace-nowrap shrink-0"
+              className="press-tactile hidden items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[oklch(16%_0.018_38)] transition-colors hover:bg-[oklch(95%_0.02_65)] sm:inline-flex whitespace-nowrap shrink-0"
             >
               GitHub Org
-              <ExternalLink className="size-3.5" aria-hidden="true" />
+              <ExternalLink className="size-3" aria-hidden="true" />
             </a>
             <button
               type="button"
               onClick={() => setMobileNavOpen((prev) => !prev)}
               aria-expanded={mobileNavOpen}
               aria-label="Toggle navigation menu"
-              className="inline-flex size-10 items-center justify-center rounded-lg border border-hairline-strong bg-surface text-ink md:hidden"
+              className="inline-flex size-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white md:hidden"
             >
               {mobileNavOpen ? (
-                <X className="size-5" aria-hidden="true" />
+                <X className="size-4" aria-hidden="true" />
               ) : (
-                <Menu className="size-5" aria-hidden="true" />
+                <Menu className="size-4" aria-hidden="true" />
               )}
             </button>
           </div>
@@ -403,15 +400,15 @@ export default function App() {
         {mobileNavOpen && (
           <nav
             aria-label="Mobile Navigation"
-            className="border-t border-hairline bg-surface px-4 py-4 md:hidden"
+            className="pointer-events-auto mx-auto mt-2 max-w-[960px] rounded-2xl border border-white/15 bg-[oklch(15%_0.018_38/0.96)] px-4 py-4 text-white md:hidden"
           >
-            <ul className="flex flex-col gap-2 text-sm font-medium text-ink-secondary">
+            <ul className="flex flex-col gap-2 text-sm font-medium text-white/85">
               <li>
                 <button
                   type="button"
                   onClick={() => navigateToPage('overview')}
-                  className={`block w-full rounded-lg px-2 py-2 text-left hover:bg-surface-raised ${
-                    activePage === 'overview' ? 'text-accent-soft' : ''
+                  className={`block w-full rounded-lg px-2 py-2 text-left hover:bg-white/10 ${
+                    activePage === 'overview' ? 'text-[oklch(78%_0.18_42)]' : ''
                   }`}
                 >
                   Overview
@@ -421,7 +418,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => navigateToPage('overview', 'projects')}
-                  className="block w-full rounded-lg px-2 py-2 text-left hover:bg-surface-raised hover:text-accent-soft"
+                  className="block w-full rounded-lg px-2 py-2 text-left hover:bg-white/10"
                 >
                   Featured Releases
                 </button>
@@ -430,7 +427,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => navigateToPage('overview', 'journey')}
-                  className="block w-full rounded-lg px-2 py-2 text-left hover:bg-surface-raised hover:text-accent-soft"
+                  className="block w-full rounded-lg px-2 py-2 text-left hover:bg-white/10"
                 >
                   Second Lives Journey
                 </button>
@@ -439,8 +436,8 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => navigateToPage('ecosystem')}
-                  className={`block w-full rounded-lg px-2 py-2 text-left hover:bg-surface-raised ${
-                    activePage === 'ecosystem' ? 'text-accent-soft' : ''
+                  className={`block w-full rounded-lg px-2 py-2 text-left hover:bg-white/10 ${
+                    activePage === 'ecosystem' ? 'text-[oklch(78%_0.18_42)]' : ''
                   }`}
                 >
                   Stack &amp; Live Sync
@@ -450,8 +447,8 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => navigateToPage('archive')}
-                  className={`block w-full rounded-lg px-2 py-2 text-left hover:bg-surface-raised ${
-                    activePage === 'archive' ? 'text-accent-soft' : ''
+                  className={`block w-full rounded-lg px-2 py-2 text-left hover:bg-white/10 ${
+                    activePage === 'archive' ? 'text-[oklch(78%_0.18_42)]' : ''
                   }`}
                 >
                   Repository Archive
@@ -463,7 +460,7 @@ export default function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setMobileNavOpen(false)}
-                  className="block rounded-lg px-2 py-2 hover:bg-surface-raised hover:text-accent-soft"
+                  className="block rounded-lg px-2 py-2 hover:bg-white/10"
                 >
                   GitHub Org ↗
                 </a>
@@ -471,23 +468,24 @@ export default function App() {
             </ul>
           </nav>
         )}
-        {/* Spring-Smoothed Reading Progress Hairline */}
-        <ScrollProgressBar />
       </header>
+      <div className="fixed inset-x-0 top-0 z-50 pointer-events-none">
+        <ScrollProgressBar />
+      </div>
 
-      <main id="main-content" className="pt-16">
+      <main id="main-content" className={activePage === 'overview' ? '' : 'pt-24'}>
         <div key={activePage}>
         {activePage === 'overview' && (
           <>
-        {/* HERO SECTION: Mode 4 Asymmetric Specimen + Multi-Plane Scroll Depth */}
+        {/* HERO SECTION: Taste-Skill Solar Horizon + Asymmetric 3D Astrolabe */}
         <section
           ref={heroSectionRef}
-          className="relative overflow-hidden pt-8 pb-12 sm:pt-12 md:pt-14 md:pb-16"
+          className="solar-horizon-hero relative overflow-hidden pt-24 pb-12 sm:pt-28 md:pt-28 md:pb-16"
         >
           <motion.div
             aria-hidden="true"
             style={prefersReducedMotion ? undefined : { y: heroBackdropY }}
-            className="pointer-events-none absolute inset-0"
+            className="pointer-events-none absolute inset-0 opacity-30"
           >
             <HeroAmbientBackdrop />
           </motion.div>
@@ -500,12 +498,12 @@ export default function App() {
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: prefersReducedMotion ? 0 : 0.34, ease: [0.23, 1, 0.32, 1] }}
-                  className="flex items-center gap-3"
+                  className="inline-flex w-fit items-center gap-2.5 rounded-full border border-white/15 bg-black/25 px-3 py-1.5"
                 >
                   {logoFailed ? (
                     <span
                       aria-hidden="true"
-                      className="inline-flex h-7 w-9 shrink-0 items-center justify-center rounded-md border border-hairline-strong bg-surface font-mono text-[11px] font-bold text-accent"
+                      className="inline-flex h-5 w-7 shrink-0 items-center justify-center rounded bg-white/15 font-mono text-[10px] font-bold text-white"
                     >
                       TN
                     </span>
@@ -513,47 +511,39 @@ export default function App() {
                     <img
                       src="/logo.png"
                       alt="ThanhNguyxnOrg emblem"
-                      width={40}
-                      height={30}
+                      width={28}
+                      height={21}
                       loading="eager"
                       decoding="async"
                       onError={() => setLogoFailed(true)}
-                      className="h-7 w-auto shrink-0 rounded-md border border-hairline-strong"
+                      className="h-5 w-auto shrink-0 rounded"
                     />
                   )}
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-accent-soft">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-white/85">
                     <span>Independent Practice</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="text-ink-muted tabular-nums">
-                      Est. {ORG_METADATA.foundedAt}
-                    </span>
-                    <span aria-hidden="true" className="hidden sm:inline">
-                      ·
-                    </span>
+                    <span aria-hidden="true" className="text-white/40">·</span>
                     <button
                       type="button"
                       onClick={() => navigateToPage('ecosystem')}
-                      className="inline-flex items-center gap-1.5 text-positive transition-colors hover:text-ink"
+                      className="inline-flex items-center gap-1.5 text-[oklch(86%_0.15_152)] transition-colors hover:text-white"
                     >
                       <span
                         aria-hidden="true"
-                        className={`inline-block size-1.5 rounded-full ${
-                          syncState.status === 'syncing' ? 'bg-accent' : 'bg-positive'
-                        }`}
+                        className="inline-block size-1.5 rounded-full bg-[oklch(80%_0.17_152)]"
                       />
                       <span>
-                        {syncState.status === 'syncing' ? 'Syncing telemetry' : 'Live telemetry'}
+                        {syncState.status === 'syncing' ? 'Syncing' : 'Live telemetry'}
                       </span>
                     </button>
                   </div>
                 </motion.div>
 
                 <KineticHeadline
-                  className="font-display text-[clamp(2.85rem,4.8vw,4.5rem)] font-extrabold leading-[0.94] text-ink"
+                  className="font-display text-[clamp(2.85rem,4.8vw,4.5rem)] font-bold leading-[0.95] tracking-[-0.036em] text-white"
                   lines={[
                     { text: 'Build.' },
-                    { text: 'Explore.', className: 'text-ink-secondary' },
-                    { text: 'Evolve.', className: 'text-accent' },
+                    { text: 'Explore.', className: 'text-white/85' },
+                    { text: 'Evolve.', className: 'text-[oklch(92%_0.09_70)]' },
                   ]}
                 />
 
@@ -561,56 +551,56 @@ export default function App() {
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{
-                    duration: prefersReducedMotion ? 0 : 0.48,
-                    delay: prefersReducedMotion ? 0 : 0.16,
+                    duration: prefersReducedMotion ? 0 : 0.42,
+                    delay: prefersReducedMotion ? 0 : 0.14,
                     ease: [0.23, 1, 0.32, 1],
                   }}
-                  className="max-w-[54ch] text-base leading-relaxed text-ink-muted sm:text-lg"
+                  className="max-w-[50ch] text-base leading-relaxed text-white/85 sm:text-lg"
                 >
                   {ORG_METADATA.subtitle}
                 </motion.p>
 
-                {/* Primary Magnetic CTA + Compact 3D Node Stepper */}
+                {/* Primary White Pill CTA + Dark Obsidian 3D Node Stepper */}
                 <motion.div
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{
-                    duration: prefersReducedMotion ? 0 : 0.48,
-                    delay: prefersReducedMotion ? 0 : 0.24,
+                    duration: prefersReducedMotion ? 0 : 0.42,
+                    delay: prefersReducedMotion ? 0 : 0.2,
                     ease: [0.23, 1, 0.32, 1],
                   }}
                   className="flex w-full flex-col items-stretch gap-3 pt-1 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center"
                 >
                   <MagneticButton
                     onClick={() => navigateToPage('archive')}
-                    className="press-tactile inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-ink-inverse hover:bg-accent-soft sm:w-auto whitespace-nowrap shrink-0"
+                    className="press-tactile inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-[oklch(16%_0.018_38)] shadow-lg hover:bg-[oklch(95%_0.02_70)] sm:w-auto whitespace-nowrap shrink-0"
                   >
                     Browse Repositories
                     <ArrowRight className="size-4" aria-hidden="true" />
                   </MagneticButton>
 
-                  <div className="inline-flex min-w-0 items-center justify-between gap-1 rounded-lg border border-hairline-strong bg-surface p-1 sm:justify-start">
+                  <div className="inline-flex min-w-0 items-center justify-between gap-1 rounded-xl border border-white/15 bg-[oklch(13%_0.016_38/0.82)] p-1 text-white sm:justify-start">
                     <button
                       type="button"
                       onClick={() => handleCycle3DNode(-1)}
                       aria-label="Previous 3D satellite node"
-                      className="press-tactile inline-flex size-8 shrink-0 items-center justify-center rounded-md text-ink-secondary hover:bg-surface-raised hover:text-accent-soft"
+                      className="press-tactile inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white"
                     >
                       <ChevronLeft className="size-4" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setDossierProject(selected3DProject)}
-                      className="inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:text-accent-soft sm:flex-none"
+                      className="inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium text-white transition-colors hover:text-[oklch(86%_0.14_50)] sm:flex-none"
                     >
-                      <Eye className="size-4 shrink-0 text-accent" aria-hidden="true" />
+                      <Eye className="size-4 shrink-0 text-[oklch(75%_0.19_40)]" aria-hidden="true" />
                       <span className="truncate">Inspect {selected3DProject.name}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleCycle3DNode(1)}
                       aria-label="Next 3D satellite node"
-                      className="press-tactile inline-flex size-8 items-center justify-center rounded-md text-ink-secondary hover:bg-surface-raised hover:text-accent-soft"
+                      className="press-tactile inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white"
                     >
                       <ChevronRight className="size-4" aria-hidden="true" />
                     </button>
@@ -623,7 +613,7 @@ export default function App() {
                 id="orbital-lab"
                 initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.52, ease: [0.23, 1, 0.32, 1] }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.48, ease: [0.23, 1, 0.32, 1] }}
                 style={
                   prefersReducedMotion
                     ? undefined
@@ -642,58 +632,58 @@ export default function App() {
               </motion.div>
             </div>
           </div>
+        </section>
 
-          {/* Mode 2 Full-Bleed Unboxed Typographic Hairline Metrics Rail with Cubic Ease-Out Counters */}
-          <div className="relative z-10 mt-12 border-y border-hairline bg-canvas-subtle/60">
-            <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-10">
-              <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-                <div className="cell-top-beam flex flex-col gap-1 border-r border-b border-hairline py-5 pr-5 transition-colors hover:bg-surface/60 sm:py-6 sm:pr-6 lg:border-b-0">
-                  <dt className="font-mono text-xs text-ink-subtle">Public Repositories</dt>
-                  <dd className="font-display text-3xl font-bold text-ink tabular-nums">
-                    <CountUpNumber value={syncState.totals.repos} />
-                  </dd>
-                  <dd className="font-mono text-[11px] text-accent-soft">100% open source</dd>
-                </div>
+        {/* Mode 2 Full-Bleed Unboxed Typographic Hairline Metrics Rail (Warm Porcelain Transition) */}
+        <section aria-label="Organization telemetry metrics" className="border-b border-hairline bg-canvas">
+          <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-10">
+            <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+              <div className="cell-top-beam flex flex-col gap-1 border-r border-b border-hairline py-5 pr-5 transition-colors hover:bg-surface sm:py-6 sm:pr-6 lg:border-b-0">
+                <dt className="font-mono text-xs text-ink-subtle">Public Repositories</dt>
+                <dd className="font-display text-3xl font-bold text-ink tabular-nums">
+                  <CountUpNumber value={syncState.totals.repos} />
+                </dd>
+                <dd className="font-mono text-[11px] text-accent-soft">100% open source</dd>
+              </div>
 
-                <div className="cell-top-beam flex flex-col gap-1 border-b border-hairline py-5 pl-5 transition-colors hover:bg-surface/60 sm:border-r sm:px-6 sm:py-6 lg:border-b-0">
-                  <dt className="font-mono text-xs text-ink-subtle">Verified GitHub Stars</dt>
-                  <dd className="font-display text-3xl font-bold text-ink tabular-nums">
-                    <CountUpNumber value={syncState.totals.stars} />
-                  </dd>
-                  <dd className="font-mono text-[11px] text-ink-muted tabular-nums">
-                    {syncState.totals.forks} forks across org
-                  </dd>
-                </div>
+              <div className="cell-top-beam flex flex-col gap-1 border-b border-hairline py-5 pl-5 transition-colors hover:bg-surface sm:border-r sm:px-6 sm:py-6 lg:border-b-0">
+                <dt className="font-mono text-xs text-ink-subtle">Verified GitHub Stars</dt>
+                <dd className="font-display text-3xl font-bold text-ink tabular-nums">
+                  <CountUpNumber value={syncState.totals.stars} />
+                </dd>
+                <dd className="font-mono text-[11px] text-ink-muted tabular-nums">
+                  {syncState.totals.forks} forks across org
+                </dd>
+              </div>
 
-                <div className="cell-top-beam flex flex-col gap-1 border-r border-b border-hairline py-5 pr-5 transition-colors hover:bg-surface/60 sm:border-r-0 sm:px-6 sm:py-6 lg:border-r lg:border-b-0">
-                  <dt className="font-mono text-xs text-ink-subtle">npm Downloads (30d)</dt>
-                  <dd className="font-display text-3xl font-bold text-ink tabular-nums">
-                    <CountUpNumber value={syncState.totals.downloads30d} />
-                  </dd>
-                  <dd className="font-mono text-[11px] text-accent-soft tabular-nums">
-                    {syncState.totals.packages} published packages
-                  </dd>
-                </div>
+              <div className="cell-top-beam flex flex-col gap-1 border-r border-b border-hairline py-5 pr-5 transition-colors hover:bg-surface sm:border-r-0 sm:px-6 sm:py-6 lg:border-r lg:border-b-0">
+                <dt className="font-mono text-xs text-ink-subtle">npm Downloads (30d)</dt>
+                <dd className="font-display text-3xl font-bold text-ink tabular-nums">
+                  <CountUpNumber value={syncState.totals.downloads30d} />
+                </dd>
+                <dd className="font-mono text-[11px] text-accent-soft tabular-nums">
+                  {syncState.totals.packages} published packages
+                </dd>
+              </div>
 
-                <div className="cell-top-beam flex flex-col gap-1 border-b border-hairline py-5 pl-5 transition-colors hover:bg-surface/60 sm:border-r sm:border-b-0 sm:px-6 sm:py-6">
-                  <dt className="font-mono text-xs text-ink-subtle">Live Pages Demos</dt>
-                  <dd className="font-display text-3xl font-bold text-ink tabular-nums">
-                    <CountUpNumber value={syncState.totals.demos} />
-                  </dd>
-                  <dd className="font-mono text-[11px] text-ink-muted">Zero-config browser apps</dd>
-                </div>
+              <div className="cell-top-beam flex flex-col gap-1 border-b border-hairline py-5 pl-5 transition-colors hover:bg-surface sm:border-r sm:border-b-0 sm:px-6 sm:py-6">
+                <dt className="font-mono text-xs text-ink-subtle">Live Pages Demos</dt>
+                <dd className="font-display text-3xl font-bold text-ink tabular-nums">
+                  <CountUpNumber value={syncState.totals.demos} />
+                </dd>
+                <dd className="font-mono text-[11px] text-ink-muted">Zero-config browser apps</dd>
+              </div>
 
-                <div className="cell-top-beam col-span-2 flex flex-col gap-1 py-5 transition-colors hover:bg-surface/60 sm:col-span-2 sm:px-6 sm:py-6 lg:col-span-1 lg:pr-0">
-                  <dt className="font-mono text-xs text-ink-subtle">Core Languages</dt>
-                  <dd className="font-display text-3xl font-bold text-ink tabular-nums">
-                    <CountUpNumber value={syncState.totals.languages.length} />
-                  </dd>
-                  <dd className="truncate font-mono text-[11px] tracking-tight text-ink-muted">
-                    {topLanguageSummary}
-                  </dd>
-                </div>
-              </dl>
-            </div>
+              <div className="cell-top-beam col-span-2 flex flex-col gap-1 py-5 transition-colors hover:bg-surface sm:col-span-2 sm:px-6 sm:py-6 lg:col-span-1 lg:pr-0">
+                <dt className="font-mono text-xs text-ink-subtle">Core Languages</dt>
+                <dd className="font-display text-3xl font-bold text-ink tabular-nums">
+                  <CountUpNumber value={syncState.totals.languages.length} />
+                </dd>
+                <dd className="truncate font-mono text-[11px] tracking-tight text-ink-muted">
+                  {topLanguageSummary}
+                </dd>
+              </div>
+            </dl>
           </div>
         </section>
 

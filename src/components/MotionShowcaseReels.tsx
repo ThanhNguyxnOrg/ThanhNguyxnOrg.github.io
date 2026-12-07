@@ -70,9 +70,9 @@ function PipelinePulseReel({
       >
         <defs>
           <linearGradient id="pulse-emerald" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="oklch(81.5% 0.168 158)" stopOpacity="0.18" />
-            <stop offset="50%" stopColor="oklch(81.5% 0.168 158)" stopOpacity="0.95" />
-            <stop offset="100%" stopColor="oklch(78.5% 0.125 210)" stopOpacity="0.25" />
+            <stop offset="0%" stopColor="oklch(68% 0.21 36)" stopOpacity="0.2" />
+            <stop offset="50%" stopColor="oklch(72% 0.21 38)" stopOpacity="0.98" />
+            <stop offset="100%" stopColor="oklch(80% 0.15 58)" stopOpacity="0.3" />
           </linearGradient>
         </defs>
 

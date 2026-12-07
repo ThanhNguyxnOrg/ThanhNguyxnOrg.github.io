@@ -320,11 +320,18 @@ export function ProjectArtwork({
         <img
           src={activeImage}
           alt={`${title} project preview`}
-          loading="lazy"
+          loading="eager"
           decoding="async"
           referrerPolicy="no-referrer"
-          onError={() => setImgIndex((prev) => prev + 1)}
-          className={`relative z-10 h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/tilt:scale-[1.03] ${
+          onLoad={(e) => {
+            e.currentTarget.style.opacity = '1';
+          }}
+          onError={(e) => {
+            e.currentTarget.style.opacity = '0';
+            setImgIndex((prev) => prev + 1);
+          }}
+          style={{ opacity: 0 }}
+          className={`relative z-10 h-full w-full transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/tilt:scale-[1.03] ${
             compact ? 'object-contain p-2' : 'object-cover'
           }`}
         />
@@ -348,14 +355,6 @@ export function ProjectArtwork({
             className="h-full w-full object-contain"
           />
         </div>
-      )}
-
-      {/* Measured Gradient Scrim */}
-      {!compact && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-1/3 bg-gradient-to-t from-canvas/80 via-canvas/25 to-transparent"
-        />
       )}
     </div>
   );

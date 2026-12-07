@@ -2,32 +2,32 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: 'Outfit', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* DTCG 2025.10 Semantic Palette — Editorial Light Studio (Alabaster Paper + Studio Emerald & Cobalt) */
-  --color-canvas: oklch(97.8% 0.005 95);
-  --color-canvas-subtle: oklch(94.8% 0.008 240);
-  --color-surface: oklch(99.6% 0.002 95);
-  --color-surface-raised: oklch(93.4% 0.010 242);
-  --color-surface-overlay: oklch(99.8% 0.002 95);
-  --color-hairline: oklch(86.2% 0.012 245);
-  --color-hairline-strong: oklch(75.5% 0.016 245);
-  --color-hairline-bright: oklch(64.0% 0.020 245);
+  /* DTCG 2025.10 Semantic Palette — Taste-Skill Warm Porcelain + Safety Vermilion & Solar Horizon */
+  --color-canvas: oklch(97.4% 0.010 75);
+  --color-canvas-subtle: oklch(94.2% 0.014 70);
+  --color-surface: oklch(99.4% 0.004 75);
+  --color-surface-raised: oklch(92.4% 0.016 68);
+  --color-surface-overlay: oklch(99.6% 0.004 75);
+  --color-hairline: oklch(86.2% 0.018 65);
+  --color-hairline-strong: oklch(75.5% 0.022 60);
+  --color-hairline-bright: oklch(64.0% 0.026 55);
 
-  --color-ink: oklch(16.5% 0.018 250);
-  --color-ink-secondary: oklch(28.5% 0.020 250);
-  --color-ink-muted: oklch(44.2% 0.020 250);
-  --color-ink-subtle: oklch(51.5% 0.018 250);
-  --color-ink-inverse: oklch(98.8% 0.004 95);
+  --color-ink: oklch(16.8% 0.018 40);
+  --color-ink-secondary: oklch(29.5% 0.020 42);
+  --color-ink-muted: oklch(45.2% 0.018 45);
+  --color-ink-subtle: oklch(52.2% 0.016 48);
+  --color-ink-inverse: oklch(98.6% 0.006 75);
 
-  --color-accent: oklch(51.5% 0.165 158);
-  --color-accent-soft: oklch(42.5% 0.145 158);
-  --color-accent-deep: oklch(36.0% 0.125 158);
-  --color-signal: oklch(50.5% 0.165 245);
-  --color-positive: oklch(49.5% 0.158 158);
-  --color-cluster-alt: oklch(56.5% 0.155 58);
+  --color-accent: oklch(58.5% 0.212 34);
+  --color-accent-soft: oklch(47.5% 0.185 32);
+  --color-accent-deep: oklch(39.0% 0.155 30);
+  --color-signal: oklch(46.5% 0.115 215);
+  --color-positive: oklch(48.0% 0.135 152);
+  --color-cluster-alt: oklch(56.5% 0.165 55);
 
   /* Concentric Radius Scale (B2) */
   --radius-frame: 1rem;
@@ -176,26 +176,33 @@
 
 /* Dark Instrument Viewport Bezel (scoped dark tokens for 3D WebGL & live terminal reels inside light studio) */
 .instrument-bezel {
-  --color-canvas: oklch(13.5% 0.014 252);
-  --color-canvas-subtle: oklch(16.0% 0.016 252);
-  --color-surface: oklch(18.5% 0.018 252);
-  --color-surface-raised: oklch(22.5% 0.020 252);
-  --color-hairline: oklch(29.0% 0.022 252);
-  --color-hairline-strong: oklch(38.0% 0.026 252);
-  --color-ink: oklch(96.5% 0.006 95);
-  --color-ink-secondary: oklch(86.0% 0.012 245);
-  --color-ink-muted: oklch(73.0% 0.016 245);
-  --color-ink-subtle: oklch(64.0% 0.018 245);
-  --color-ink-inverse: oklch(13.5% 0.014 252);
-  --color-accent: oklch(81.5% 0.168 158);
-  --color-accent-soft: oklch(89.5% 0.125 162);
-  --color-signal: oklch(78.5% 0.125 210);
-  --color-positive: oklch(81.5% 0.168 158);
+  --color-canvas: oklch(14.0% 0.014 38);
+  --color-canvas-subtle: oklch(17.0% 0.016 38);
+  --color-surface: oklch(19.5% 0.018 38);
+  --color-surface-raised: oklch(23.5% 0.020 38);
+  --color-hairline: oklch(30.0% 0.022 40);
+  --color-hairline-strong: oklch(39.0% 0.026 42);
+  --color-ink: oklch(97.0% 0.006 75);
+  --color-ink-secondary: oklch(86.5% 0.012 65);
+  --color-ink-muted: oklch(73.5% 0.016 55);
+  --color-ink-subtle: oklch(64.5% 0.018 50);
+  --color-ink-inverse: oklch(14.0% 0.014 38);
+  --color-accent: oklch(67.5% 0.210 36);
+  --color-accent-soft: oklch(78.5% 0.165 44);
+  --color-signal: oklch(76.5% 0.125 205);
+  --color-positive: oklch(78.5% 0.155 154);
   background-color: var(--color-canvas);
   color: var(--color-ink);
   box-shadow:
     0 0 0 1px var(--color-hairline),
-    0 20px 48px -18px rgb(15 23 42 / 0.28);
+    0 24px 56px -20px rgb(24 14 8 / 0.34);
+}
+
+/* Taste-Skill Atmospheric Solar Horizon Hero (espresso sky -> burnt sienna -> radiant solar orange) */
+.solar-horizon-hero {
+  background:
+    radial-gradient(ellipse 110% 58% at 50% 102%, oklch(68% 0.215 39) 0%, oklch(50% 0.175 34) 36%, oklch(26% 0.080 34) 68%, oklch(13% 0.022 36) 100%);
+  color: oklch(98.5% 0.006 75);
 }
 
 /* Crisp 1px inset media outline */
