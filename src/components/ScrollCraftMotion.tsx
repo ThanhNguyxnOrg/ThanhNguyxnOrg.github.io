@@ -100,24 +100,37 @@ export function CountUpNumber({
   const prefersReduced = useReducedMotion();
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.5 });
+  const prevValueRef = useRef<number>(prefersReduced ? value : 0);
   const [display, setDisplay] = useState<number>(prefersReduced ? value : 0);
 
   useEffect(() => {
     if (prefersReduced) {
+      prevValueRef.current = value;
       setDisplay(value);
       return;
     }
     if (!inView) return;
 
+    const from = prevValueRef.current;
+    const to = value;
+    if (from === to) {
+      setDisplay(to);
+      return;
+    }
+
     let rafId = 0;
     const start = performance.now();
+    const duration = from === 0 ? durationMs : 550;
     const tick = (now: number) => {
       const elapsed = now - start;
-      const t = Math.min(1, elapsed / durationMs);
+      const t = Math.min(1, elapsed / duration);
       const eased = 1 - Math.pow(1 - t, 3);
-      setDisplay(Math.round(eased * value));
+      const nextVal = Math.round(from + (to - from) * eased);
+      setDisplay(nextVal);
       if (t < 1) {
         rafId = window.requestAnimationFrame(tick);
+      } else {
+        prevValueRef.current = to;
       }
     };
     rafId = window.requestAnimationFrame(tick);
