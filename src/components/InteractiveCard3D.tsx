@@ -200,12 +200,10 @@ export function ProjectArtwork({
     new Set(
       [
         image,
-        `/brand/${lowerSlug}.png`,
-        `/brand/${title}.png`,
         `/brand/${lowerSlug}.webp`,
         `/brand/${lowerSlug}.jpg`,
         `/brand/${lowerSlug}.svg`,
-        compactSlug ? `/brand/${compactSlug}.png` : null,
+        compactSlug ? `/brand/${compactSlug}.webp` : null,
       ].filter((v): v is string => Boolean(v)),
     ),
   );
@@ -322,6 +320,7 @@ export function ProjectArtwork({
           alt={`${title} project preview`}
           loading="eager"
           decoding="async"
+          fetchPriority="high"
           referrerPolicy="no-referrer"
           onError={() => setImgIndex((prev) => prev + 1)}
           className={`relative z-10 h-full w-full transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/tilt:scale-[1.03] ${

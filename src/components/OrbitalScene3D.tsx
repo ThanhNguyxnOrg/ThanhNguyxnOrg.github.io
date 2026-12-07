@@ -190,7 +190,22 @@ export default function OrbitalScene3D({
   const [clusterFilter, setClusterFilter] = useState<ClusterFilter>('all');
   const [explodeFactor, setExplodeFactor] = useState<number>(0);
   const [paused, setPaused] = useState<boolean>(false);
-  const [dockCollapsed, setDockCollapsed] = useState<boolean>(true);
+  // Auto-curated showcase: finish, camera and cluster rotate randomly on their own (no control dock).
+  useEffect(() => {
+    if (paused) return undefined;
+    const finishes: MaterialFinish[] = ['obsidian-gold', 'brushed-titanium', 'optical-crystal'];
+    const presets: CameraPreset[] = ['overview', 'horizon', 'core', 'top'];
+    const pick = <T,>(list: T[], current: T): T => {
+      const others = list.filter((item) => item !== current);
+      return others[Math.floor(Math.random() * others.length)] ?? current;
+    };
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      setFinish((cur) => pick(finishes, cur));
+      setCameraPreset((cur) => pick(presets, cur));
+    }, 9000);
+    return () => window.clearInterval(id);
+  }, [paused]);
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
   const [contextLost, setContextLost] = useState<boolean>(false);
   const [useFallback, setUseFallback] = useState(() => !supportsWebGL());
@@ -1778,167 +1793,6 @@ export default function OrbitalScene3D({
         )}
       </header>
 
-      {/* Collapsible Bottom 3D Control Dock (wraps cleanly with zero clipping) */}
-      <footer className="pointer-events-none relative z-10 mt-auto flex w-full min-w-0 flex-col items-center px-3 pb-3 sm:px-4 sm:pb-3.5">
-        <span className="pointer-events-auto mb-1.5">
-          <button
-            type="button"
-            onClick={() => setDockCollapsed((prev) => !prev)}
-            aria-expanded={!dockCollapsed}
-            className="press-tactile inline-flex items-center gap-1.5 rounded-md border border-hairline-strong bg-surface/95 px-2.5 py-1 font-mono text-[11px] font-medium text-ink-secondary hover:border-accent hover:text-accent-soft whitespace-nowrap shrink-0"
-          >
-            {dockCollapsed ? (
-              <>
-                <ChevronUp className="size-3.5 text-accent" aria-hidden="true" />
-                Show 3D Controls
-              </>
-            ) : (
-              <>
-                <ChevronDown className="size-3.5 text-accent" aria-hidden="true" />
-                Hide Controls
-              </>
-            )}
-          </button>
-        </span>
-
-        {!dockCollapsed && (
-          <section
-            aria-label="3D Viewport Controls"
-            className="pointer-events-auto flex w-full max-w-full min-w-0 flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 rounded-lg border border-hairline-strong/90 bg-surface/95 px-2.5 py-2"
-          >
-            {/* Camera View Presets */}
-            <span className="flex flex-wrap items-center gap-0.5 border-r border-hairline pr-2">
-              {(
-                [
-                  { id: 'overview', label: 'Overview' },
-                  { id: 'core', label: 'Core' },
-                  { id: 'top', label: 'Top' },
-                  { id: 'horizon', label: 'Horizon' },
-                  { id: 'focus', label: 'Node' },
-                ] as const
-              ).map((cam) => (
-                <button
-                  key={cam.id}
-                  type="button"
-                  onClick={() => setCameraPreset(cam.id)}
-                  className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    cameraPreset === cam.id
-                      ? 'bg-hairline text-accent-soft'
-                      : 'text-ink-subtle hover:text-ink'
-                  }`}
-                >
-                  {cam.label}
-                </button>
-              ))}
-            </span>
-
-            {/* Exploded Assembly Slider */}
-            <div className="flex items-center gap-1.5 border-r border-hairline pr-2.5 shrink-0">
-              <label
-                htmlFor="explode-slider"
-                className="inline-flex items-center gap-1 font-mono text-[11px] text-ink-secondary whitespace-nowrap shrink-0"
-              >
-                <Layers className="size-3 text-accent" aria-hidden="true" />
-                <span>Explode</span>
-              </label>
-              <input
-                id="explode-slider"
-                type="range"
-                min={0}
-                max={100}
-                value={Math.round(explodeFactor * 100)}
-                onChange={(e) => setExplodeFactor(Number(e.target.value) / 100)}
-                aria-label="Exploded view separation"
-                className="h-1.5 w-14 cursor-pointer appearance-none rounded-md bg-hairline accent-accent"
-              />
-              <span className="w-7 font-mono text-[11px] text-ink-subtle tabular-nums">
-                {Math.round(explodeFactor * 100)}%
-              </span>
-            </div>
-
-            {/* Material Finish Switcher */}
-            <div className="flex items-center gap-0.5 border-r border-hairline pr-2">
-              {FINISH_OPTIONS.map((mat) => (
-                <button
-                  key={mat.id}
-                  type="button"
-                  onClick={() => setFinish(mat.id)}
-                  className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    finish === mat.id
-                      ? 'bg-hairline text-accent-soft'
-                      : 'text-ink-subtle hover:text-ink'
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="size-2 rounded-full shrink-0"
-                    style={{ backgroundColor: mat.swatch }}
-                  />
-                  {mat.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Domain Cluster Isolation Filter */}
-            <div
-              role="group"
-              aria-label="Filter 3D orbital domain cluster"
-              className="flex flex-wrap items-center gap-0.5 border-r border-hairline pr-2"
-            >
-              {CLUSTER_FILTER_OPTIONS.map((cl) => (
-                <button
-                  key={cl.id}
-                  type="button"
-                  onClick={() => setClusterFilter(cl.id)}
-                  aria-pressed={clusterFilter === cl.id}
-                  className={`rounded-md px-2 py-1 font-mono text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    clusterFilter === cl.id
-                      ? 'bg-accent font-semibold text-ink-inverse'
-                      : 'text-ink-subtle hover:text-ink'
-                  }`}
-                >
-                  {cl.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Play/Pause & Reset */}
-            <div className="flex items-center gap-1 shrink-0">
-              <button
-                type="button"
-                onClick={() => setPaused((p) => !p)}
-                className="press-tactile inline-flex items-center gap-1 rounded-md border border-hairline-strong bg-surface-raised px-2.5 py-1 text-[11px] font-medium text-ink hover:border-accent whitespace-nowrap shrink-0"
-              >
-                {paused ? (
-                  <>
-                    <Play className="size-3 text-accent" aria-hidden="true" />
-                    Resume
-                  </>
-                ) : (
-                  <>
-                    <Pause className="size-3 text-accent" aria-hidden="true" />
-                    Pause
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setCameraPreset('overview');
-                  setClusterFilter('all');
-                  setExplodeFactor(0);
-                  setFinish('obsidian-gold');
-                  setPaused(false);
-                }}
-                aria-label="Reset 3D view"
-                className="press-tactile inline-flex size-7 items-center justify-center rounded-md border border-hairline-strong bg-surface-raised text-ink-secondary hover:border-accent hover:text-ink shrink-0"
-              >
-                <RotateCcw className="size-3" aria-hidden="true" />
-              </button>
-            </div>
-          </section>
-        )}
-      </footer>
     </div>
   );
 }

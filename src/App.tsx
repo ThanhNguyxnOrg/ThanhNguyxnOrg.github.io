@@ -197,17 +197,24 @@ export default function App() {
   const selected3DProject = activeProjects[selectedIndex] ?? activeProjects[0];
   const liveLanguageStats = computeLanguageBreakdown(activeProjects);
   const topLanguageSummary = formatTopLanguageCodes(liveLanguageStats, 6);
+  // Warm the HTTP cache for every banner and logo so cards, deck and modals paint instantly.
+  useEffect(() => {
+    const urls = activeProjects.flatMap((proj) => [proj.image, proj.logo]).filter((u): u is string => Boolean(u));
+    const warm = () => {
+      urls.forEach((url) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = url;
+      });
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(warm);
+    else window.setTimeout(warm, 300);
+  }, [activeProjects]);
+
   const topFooterFlagships = [...activeProjects]
     .sort((a, b) => b.stars - a.stars || b.forks - a.forks || b.pushedAt.localeCompare(a.pushedAt))
     .slice(0, 4);
-
-  const handleCycle3DNode = (dir: -1 | 1) => {
-    const nextIdx = (selectedIndex + dir + activeProjects.length) % activeProjects.length;
-    const nextProj = activeProjects[nextIdx];
-    if (nextProj) {
-      setSelected3DSlug(nextProj.slug);
-    }
-  };
 
   const scrollToElement = (id: string) => {
     window.requestAnimationFrame(() => {
@@ -579,32 +586,6 @@ export default function App() {
                     <ArrowRight className="size-4" aria-hidden="true" />
                   </MagneticButton>
 
-                  <div className="inline-flex min-w-0 items-center justify-between gap-1 rounded-xl border border-white/15 bg-[oklch(13%_0.016_38/0.82)] p-1 text-white sm:justify-start">
-                    <button
-                      type="button"
-                      onClick={() => handleCycle3DNode(-1)}
-                      aria-label="Previous 3D satellite node"
-                      className="press-tactile inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white"
-                    >
-                      <ChevronLeft className="size-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDossierProject(selected3DProject)}
-                      className="inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium text-white transition-colors hover:text-[oklch(86%_0.14_50)] sm:flex-none"
-                    >
-                      <Eye className="size-4 shrink-0 text-[oklch(75%_0.19_40)]" aria-hidden="true" />
-                      <span className="truncate">Inspect {selected3DProject.name}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleCycle3DNode(1)}
-                      aria-label="Next 3D satellite node"
-                      className="press-tactile inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white"
-                    >
-                      <ChevronRight className="size-4" aria-hidden="true" />
-                    </button>
-                  </div>
                 </motion.div>
               </div>
 

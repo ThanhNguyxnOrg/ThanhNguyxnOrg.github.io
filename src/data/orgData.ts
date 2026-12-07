@@ -147,7 +147,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     ],
     accent: 'secondary',
     pattern: 'orbit',
-    logo: '/assets/cp-sync/logo.png',
+    logo: '/logos/cp-sync.webp',
     image: '/brand/cp-sync.webp',
   },
   {
