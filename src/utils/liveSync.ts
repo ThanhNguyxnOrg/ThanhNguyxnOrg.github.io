@@ -495,6 +495,38 @@ function fetchJsonSafe<T>(
   });
 }
 
+const GH_CACHE_KEY = 'tn-gh-repos-cache-v1';
+const GH_CACHE_TTL_MS = 15 * 60 * 1000;
+
+/**
+ * GitHub's unauthenticated REST limit is 60 requests/hour per IP. Cache the org repo list in
+ * localStorage so reloads reuse it, and fall back to the last good copy when the API rate-limits.
+ */
+async function fetchOrgReposCached(url: string): Promise<GitHubRepoPayload[]> {
+  let cached: { at: number; data: GitHubRepoPayload[] } | null = null;
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(GH_CACHE_KEY) : null;
+    if (raw) cached = JSON.parse(raw) as { at: number; data: GitHubRepoPayload[] };
+  } catch {
+    cached = null;
+  }
+  if (cached && Array.isArray(cached.data) && Date.now() - cached.at < GH_CACHE_TTL_MS) {
+    return cached.data;
+  }
+  try {
+    const data = await fetchJsonSafe<GitHubRepoPayload[]>(url, { Accept: 'application/vnd.github+json' });
+    try {
+      localStorage.setItem(GH_CACHE_KEY, JSON.stringify({ at: Date.now(), data }));
+    } catch {
+      // Storage full or disabled: live data still flows through.
+    }
+    return data;
+  } catch (err) {
+    if (cached && Array.isArray(cached.data)) return cached.data;
+    throw err;
+  }
+}
+
 export async function performLiveOrgSync(force = false): Promise<SyncTelemetryState> {
   if (!force) {
     const initial = getInitialSyncState();
@@ -514,10 +546,7 @@ export async function performLiveOrgSync(force = false): Promise<SyncTelemetrySt
 
   try {
     const [ghRes, archRes, pbkRes] = await Promise.allSettled([
-      fetchJsonSafe<GitHubRepoPayload[]>(
-        'https://api.github.com/orgs/ThanhNguyxnOrg/repos?per_page=100',
-        { Accept: 'application/vnd.github+json' },
-      ),
+      fetchOrgReposCached('https://api.github.com/orgs/ThanhNguyxnOrg/repos?per_page=100'),
       fetchJsonSafe<{ downloads?: number }>(
         'https://api.npmjs.org/downloads/point/last-month/archpulse',
       ),
