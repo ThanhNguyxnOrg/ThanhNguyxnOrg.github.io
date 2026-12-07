@@ -9,9 +9,11 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  AnimatePresence,
   motion,
   useInView,
   useMotionValue,
+  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -301,7 +303,9 @@ export function ScrollCraftPeakChapter({
   }, [projects, shuffleSeed]);
 
   const liveDemoProjects = useMemo(() => {
-    const demos = projects.filter((p) => Boolean(p.demoUrl));
+    const demos = projects.filter(
+      (p) => Boolean(p.demoUrl) && p.slug !== 'thanhnguyxnorg.github.io',
+    );
     const pool = demos.length >= 3 ? demos : projects;
     return shuffleWithSeed(pool, shuffleSeed + 31337).slice(0, 3);
   }, [projects, shuffleSeed]);
@@ -313,38 +317,28 @@ export function ScrollCraftPeakChapter({
     offset: ['start start', 'end end'],
   });
 
-  // Direct 1:1 GPU-composited transforms (zero spring catch-up lag)
-  // Beat 1 (greet at p=0 -> plateau -> crossfade out 0.28..0.38)
-  const beat1Opacity = useTransform(scrollYProgress, [0, 0.28, 0.38], [1, 1, 0]);
-  const beat1Y = useTransform(scrollYProgress, [0, 0.28, 0.38], [0, 0, -16]);
+  // Single source of truth for active beat (prevents overlapping layers, click-stealing, and rail desync)
+  const [activeBeat, setActiveBeat] = useState<0 | 1 | 2>(0);
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    const next: 0 | 1 | 2 = v < 0.34 ? 0 : v < 0.68 ? 1 : 2;
+    setActiveBeat((prev) => (prev === next ? prev : next));
+  });
 
-  // 3D Fanned Deck parallax inside Beat 1
-  const backCardX = useTransform(scrollYProgress, [0, 0.34], [-18, -46]);
+  // 3D Fanned Deck continuous scroll-linked parallax inside Beat 01
+  const backCardX = useTransform(scrollYProgress, [0, 0.34], [-18, -44]);
   const backCardRotate = useTransform(scrollYProgress, [0, 0.34], [-3, -6]);
-  const rightCardX = useTransform(scrollYProgress, [0, 0.34], [18, 46]);
+  const rightCardX = useTransform(scrollYProgress, [0, 0.34], [18, 44]);
   const rightCardRotate = useTransform(scrollYProgress, [0, 0.34], [3, 6]);
-  const leadDeckScale = useTransform(scrollYProgress, [0, 0.32], [1, 1.025]);
+  const leadDeckScale = useTransform(scrollYProgress, [0, 0.34], [1, 1.025]);
 
-  // Beat 2 (crossfade in 0.30..0.40 -> plateau -> crossfade out 0.64..0.74)
-  const beat2Opacity = useTransform(scrollYProgress, [0.3, 0.4, 0.64, 0.74], [0, 1, 1, 0]);
-  const beat2Y = useTransform(scrollYProgress, [0.3, 0.4, 0.64, 0.74], [16, 0, 0, -16]);
-  const beat2Scale = useTransform(scrollYProgress, [0.3, 0.42], [0.97, 1]);
-
-  // Beat 3 (crossfade in 0.66..0.76 -> hold cleanly to 1.0)
-  const beat3Opacity = useTransform(scrollYProgress, [0.66, 0.76, 1], [0, 1, 1]);
-  const beat3Y = useTransform(scrollYProgress, [0.66, 0.76, 1], [16, 0, 0]);
-
-  // Progress bars for the 3 chapters
-  const bar1Scale = useTransform(scrollYProgress, [0, 0.36], [0.2, 1]);
-  const bar2Scale = useTransform(scrollYProgress, [0.32, 0.68], [0, 1]);
-  const bar3Scale = useTransform(scrollYProgress, [0.66, 1], [0, 1]);
-
-  const jumpToBeat = (fraction: number) => {
+  const jumpToBeat = (beat: 0 | 1 | 2) => {
+    setActiveBeat(beat);
     const el = stageRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const docTop = window.scrollY + rect.top;
     const travel = Math.max(1, el.offsetHeight - window.innerHeight);
+    const fraction = beat === 0 ? 0.04 : beat === 1 ? 0.5 : 0.92;
     window.scrollTo({ top: Math.round(docTop + travel * fraction), behavior: 'smooth' });
   };
 
@@ -394,7 +388,7 @@ export function ScrollCraftPeakChapter({
     <section
       ref={stageRef}
       aria-label="Scroll-driven engineering observatory"
-      className="relative h-[175vh] border-b border-hairline bg-canvas"
+      className="relative h-[180vh] border-b border-hairline bg-canvas"
     >
       <div className="sticky top-16 flex h-[calc(100svh-4rem)] max-h-[800px] min-h-[500px] w-full items-center overflow-hidden py-6">
         {/* Background Atmospheric Radial Light */}
@@ -408,318 +402,342 @@ export function ScrollCraftPeakChapter({
         />
 
         <div className="relative z-10 mx-auto grid w-full max-w-[1280px] grid-cols-12 items-center gap-10 px-10">
-          {/* Left 5 Columns: Narrative Beats + Clickable Progress Rail */}
+          {/* Left 5 Columns: Single-Mounted Active Beat + Always-Synced Progress Rail */}
           <div className="col-span-5 flex flex-col justify-between gap-8">
-            <div className="relative min-h-[260px]">
-              {/* Beat 01 — Greet at p=0 */}
-              <motion.div
-                style={{ opacity: beat1Opacity, y: beat1Y }}
-                className="absolute inset-0 flex flex-col justify-center will-change-transform"
-              >
-                <p className="font-mono text-xs uppercase tracking-widest text-accent-soft">
-                  Observatory · Beat 01
-                </p>
-                <h2 className="mt-2.5 font-display text-4xl font-bold leading-[1.03] text-ink xl:text-5xl">
-                  {projects.length} open repositories.
-                  <span className="block text-accent">Zero black boxes.</span>
-                </h2>
-                <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-ink-muted">
-                  Every developer utility, Blender MCP pipeline, and spatial web experiment is
-                  documented in the open, synchronized from GitHub and npm every six hours.
-                </p>
-                <div className="mt-5">
-                  <button
-                    type="button"
-                    onClick={handleShuffleDeck}
-                    className="press-tactile inline-flex items-center gap-2 rounded-lg border border-hairline-strong bg-surface px-3.5 py-2 font-mono text-xs font-medium text-ink-secondary hover:border-accent hover:text-accent-soft"
+            <div className="min-h-[270px] flex flex-col justify-center">
+              <AnimatePresence mode="wait">
+                {activeBeat === 0 && (
+                  <motion.div
+                    key="beat-0"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
                   >
-                    <Shuffle className="size-3.5 text-accent" aria-hidden="true" />
-                    Shuffle {projects.length} repos
-                  </button>
-                </div>
-              </motion.div>
+                    <p className="font-mono text-xs uppercase tracking-widest text-accent-soft">
+                      Observatory · Beat 01
+                    </p>
+                    <h2 className="mt-2.5 font-display text-4xl font-bold leading-[1.03] text-ink xl:text-5xl">
+                      {projects.length} open repositories.
+                      <span className="block text-accent">Zero black boxes.</span>
+                    </h2>
+                    <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-ink-muted">
+                      Every developer utility, Blender MCP pipeline, and spatial web experiment is
+                      documented in the open, synchronized from GitHub and npm every six hours.
+                    </p>
+                    <div className="mt-5">
+                      <button
+                        type="button"
+                        onClick={handleShuffleDeck}
+                        className="press-tactile inline-flex items-center gap-2 rounded-lg border border-hairline-strong bg-surface px-3.5 py-2 font-mono text-xs font-medium text-ink-secondary hover:border-accent hover:text-accent-soft"
+                      >
+                        <Shuffle className="size-3.5 text-accent" aria-hidden="true" />
+                        Shuffle {projects.length} repos
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
 
-              {/* Beat 02 — Polyglot Craft */}
-              <motion.div
-                style={{ opacity: beat2Opacity, y: beat2Y }}
-                className="pointer-events-none absolute inset-0 flex flex-col justify-center will-change-transform"
-              >
-                <p className="font-mono text-xs uppercase tracking-widest text-signal">
-                  Polyglot Craft · Beat 02
-                </p>
-                <h2 className="mt-2.5 font-display text-4xl font-bold leading-[1.03] text-ink xl:text-5xl">
-                  Built across {languageStats.length} languages.
-                  <span className="block text-ink-secondary">Rebuilt until they hold.</span>
-                </h2>
-                <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-ink-muted">
-                  Right tool for each domain: Go WinTun relays, Rust systems, C++23 DSP, Python
-                  agent tools, and TypeScript React 19 interfaces.
-                </p>
-              </motion.div>
+                {activeBeat === 1 && (
+                  <motion.div
+                    key="beat-1"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                  >
+                    <p className="font-mono text-xs uppercase tracking-widest text-signal">
+                      Polyglot Craft · Beat 02
+                    </p>
+                    <h2 className="mt-2.5 font-display text-4xl font-bold leading-[1.03] text-ink xl:text-5xl">
+                      Built across {languageStats.length} languages.
+                      <span className="block text-ink-secondary">Rebuilt until they hold.</span>
+                    </h2>
+                    <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-ink-muted">
+                      Right tool for each domain: Go WinTun relays, Rust systems, C++23 DSP, Python
+                      agent tools, and TypeScript React 19 interfaces.
+                    </p>
+                  </motion.div>
+                )}
 
-              {/* Beat 03 — Verifiable Delivery Resolution */}
-              <motion.div
-                style={{ opacity: beat3Opacity, y: beat3Y }}
-                className="absolute inset-0 flex flex-col justify-center will-change-transform"
-              >
-                <p className="font-mono text-xs uppercase tracking-widest text-positive">
-                  Verified Telemetry · Beat 03
-                </p>
-                <h2 className="mt-2.5 font-display text-4xl font-bold leading-[1.03] text-ink xl:text-5xl">
-                  Shipped in production.
-                  <span className="block text-accent">Ready to fork.</span>
-                </h2>
-                <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-ink-muted">
-                  {totalStars} verified GitHub stars, {totalDownloads} monthly npm downloads, and{' '}
-                  {demoCount} live zero-config browser apps.
-                </p>
-                <div className="mt-5 flex flex-wrap items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={onOpenArchive}
-                    className="press-tactile inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-ink-inverse hover:bg-accent-soft"
+                {activeBeat === 2 && (
+                  <motion.div
+                    key="beat-2"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
                   >
-                    Inspect full {projects.length}-repo index
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleShuffleDeck}
-                    className="press-tactile inline-flex items-center gap-1.5 rounded-lg border border-hairline-strong bg-surface px-3 py-2 font-mono text-xs text-ink-secondary hover:border-accent hover:text-accent-soft"
-                  >
-                    <Shuffle className="size-3.5 text-accent" aria-hidden="true" />
-                    Shuffle
-                  </button>
-                </div>
-              </motion.div>
+                    <p className="font-mono text-xs uppercase tracking-widest text-positive">
+                      Verified Telemetry · Beat 03
+                    </p>
+                    <h2 className="mt-2.5 font-display text-4xl font-bold leading-[1.03] text-ink xl:text-5xl">
+                      Shipped in production.
+                      <span className="block text-accent">Ready to fork.</span>
+                    </h2>
+                    <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-ink-muted">
+                      {totalStars} verified GitHub stars, {totalDownloads} monthly npm downloads,
+                      and {demoCount} live zero-config browser apps.
+                    </p>
+                    <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={onOpenArchive}
+                        className="press-tactile inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-ink-inverse hover:bg-accent-soft"
+                      >
+                        Inspect full {projects.length}-repo index
+                        <ArrowRight className="size-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleShuffleDeck}
+                        className="press-tactile inline-flex items-center gap-1.5 rounded-lg border border-hairline-strong bg-surface px-3 py-2 font-mono text-xs text-ink-secondary hover:border-accent hover:text-accent-soft"
+                      >
+                        <Shuffle className="size-3.5 text-accent" aria-hidden="true" />
+                        Shuffle
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
-            {/* Interactive 3-Beat Scroll Chapter Rail */}
-            <div className="grid max-w-sm grid-cols-3 gap-3 border-t border-hairline pt-4 font-mono text-[10px] text-ink-subtle">
-              <button
-                type="button"
-                onClick={() => jumpToBeat(0.05)}
-                className="text-left transition-colors hover:text-ink"
-              >
-                <div className="h-[2px] w-full overflow-hidden bg-hairline">
-                  <motion.div style={{ scaleX: bar1Scale }} className="h-full origin-left bg-accent" />
-                </div>
-                <span className="mt-1.5 block">01 · Flagships</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => jumpToBeat(0.5)}
-                className="text-left transition-colors hover:text-ink"
-              >
-                <div className="h-[2px] w-full overflow-hidden bg-hairline">
-                  <motion.div style={{ scaleX: bar2Scale }} className="h-full origin-left bg-signal" />
-                </div>
-                <span className="mt-1.5 block">02 · Polyglot</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => jumpToBeat(0.92)}
-                className="text-left transition-colors hover:text-ink"
-              >
-                <div className="h-[2px] w-full overflow-hidden bg-hairline">
-                  <motion.div style={{ scaleX: bar3Scale }} className="h-full origin-left bg-positive" />
-                </div>
-                <span className="mt-1.5 block">03 · Live Demos</span>
-              </button>
+            {/* Always-Synced Interactive 3-Beat Chapter Rail */}
+            <div className="grid max-w-sm grid-cols-3 gap-3 border-t border-hairline pt-4 font-mono text-[10px]">
+              {(
+                [
+                  { id: 0 as const, label: '01 · Flagships', color: 'bg-accent', text: 'text-accent-soft' },
+                  { id: 1 as const, label: '02 · Polyglot', color: 'bg-signal', text: 'text-signal' },
+                  { id: 2 as const, label: '03 · Live Demos', color: 'bg-positive', text: 'text-positive' },
+                ] as const
+              ).map((tab) => {
+                const isDoneOrActive = activeBeat >= tab.id;
+                const isCurrent = activeBeat === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => jumpToBeat(tab.id)}
+                    aria-current={isCurrent ? 'step' : undefined}
+                    className={`text-left transition-colors ${isCurrent ? tab.text : 'text-ink-subtle hover:text-ink'}`}
+                  >
+                    <div className="h-[2px] w-full overflow-hidden bg-hairline">
+                      <motion.div
+                        animate={{ scaleX: isDoneOrActive ? 1 : 0 }}
+                        transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
+                        className={`h-full origin-left ${tab.color}`}
+                      />
+                    </div>
+                    <span className="mt-1.5 block">{tab.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Right 7 Columns: Real Visual Specimen Stage */}
-          <div className="relative col-span-7 h-[370px] xl:h-[410px]">
-            {/* Visual Stage 1: 3D Fanned Flagship Artwork Deck */}
-            <motion.div
-              style={{ opacity: beat1Opacity }}
-              className="absolute inset-0 flex items-center justify-center"
-            >
-              {featuredDeck[1] && (
+          {/* Right 7 Columns: Single-Mounted Active Visual Specimen Stage */}
+          <div className="relative col-span-7 flex h-[370px] items-center justify-center xl:h-[410px]">
+            <AnimatePresence mode="wait">
+              {activeBeat === 0 && (
                 <motion.div
-                  key={featuredDeck[1].slug}
-                  style={{ x: backCardX, rotate: backCardRotate }}
-                  className="surface-hairline pointer-events-none absolute left-2 top-6 w-[62%] overflow-hidden rounded-xl border border-hairline opacity-65 will-change-transform"
+                  key={`stage-0-${shuffleSeed}`}
+                  initial={{ opacity: 0, scale: 0.97, y: 10 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.97, y: -10 }}
+                  transition={{ duration: 0.26, ease: EASE_OUT_EXPO }}
+                  className="relative flex h-full w-full items-center justify-center"
                 >
-                  <div className="aspect-[16/9] w-full">
-                    <ProjectArtwork
-                      title={featuredDeck[1].name}
-                      image={featuredDeck[1].image}
-                      logo={featuredDeck[1].logo}
-                      pattern={featuredDeck[1].pattern}
-                      accent={featuredDeck[1].accent}
-                      className="h-full w-full"
-                    />
-                  </div>
+                  {featuredDeck[1] && (
+                    <motion.div
+                      style={{ x: backCardX, rotate: backCardRotate }}
+                      className="surface-hairline pointer-events-none absolute left-2 top-6 w-[62%] overflow-hidden rounded-xl border border-hairline opacity-65 will-change-transform"
+                    >
+                      <div className="aspect-[16/9] w-full">
+                        <ProjectArtwork
+                          title={featuredDeck[1].name}
+                          image={featuredDeck[1].image}
+                          logo={featuredDeck[1].logo}
+                          pattern={featuredDeck[1].pattern}
+                          accent={featuredDeck[1].accent}
+                          className="h-full w-full"
+                        />
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {featuredDeck[2] && (
+                    <motion.div
+                      style={{ x: rightCardX, rotate: rightCardRotate }}
+                      className="surface-hairline pointer-events-none absolute right-2 bottom-6 w-[62%] overflow-hidden rounded-xl border border-hairline opacity-65 will-change-transform"
+                    >
+                      <div className="aspect-[16/9] w-full">
+                        <ProjectArtwork
+                          title={featuredDeck[2].name}
+                          image={featuredDeck[2].image}
+                          logo={featuredDeck[2].logo}
+                          pattern={featuredDeck[2].pattern}
+                          accent={featuredDeck[2].accent}
+                          className="h-full w-full"
+                        />
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {featuredDeck[0] && (
+                    <motion.button
+                      type="button"
+                      onClick={() => onInspectDossier(featuredDeck[0])}
+                      style={{ scale: leadDeckScale }}
+                      className="surface-hairline overlay-elevation cad-frame group relative z-10 w-[78%] overflow-hidden rounded-xl text-left will-change-transform"
+                    >
+                      <div className="media-inset-ring relative aspect-[16/9] w-full overflow-hidden border-b border-hairline">
+                        <ProjectArtwork
+                          title={featuredDeck[0].name}
+                          image={featuredDeck[0].image}
+                          logo={featuredDeck[0].logo}
+                          pattern={featuredDeck[0].pattern}
+                          accent={featuredDeck[0].accent}
+                          className="h-full w-full"
+                        />
+                      </div>
+                      <div className="flex items-center justify-between gap-4 bg-surface/95 px-4 py-3">
+                        <div className="min-w-0">
+                          <p className="truncate font-display text-base font-bold text-ink group-hover:text-accent-soft">
+                            {featuredDeck[0].name}
+                          </p>
+                          <p className="truncate font-mono text-[11px] text-ink-muted">
+                            {featuredDeck[0].category} · {featuredDeck[0].language}
+                          </p>
+                        </div>
+                        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-accent px-2.5 py-1 font-mono text-[11px] font-semibold text-ink-inverse">
+                          <Eye className="size-3" aria-hidden="true" />
+                          Inspect
+                        </span>
+                      </div>
+                    </motion.button>
+                  )}
                 </motion.div>
               )}
 
-              {featuredDeck[2] && (
+              {activeBeat === 1 && (
                 <motion.div
-                  key={featuredDeck[2].slug}
-                  style={{ x: rightCardX, rotate: rightCardRotate }}
-                  className="surface-hairline pointer-events-none absolute right-2 bottom-6 w-[62%] overflow-hidden rounded-xl border border-hairline opacity-65 will-change-transform"
+                  key="stage-1"
+                  initial={{ opacity: 0, scale: 0.97, y: 10 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.97, y: -10 }}
+                  transition={{ duration: 0.26, ease: EASE_OUT_EXPO }}
+                  className="surface-hairline cad-frame flex w-full flex-col gap-5 rounded-xl border border-hairline-strong p-6"
                 >
-                  <div className="aspect-[16/9] w-full">
-                    <ProjectArtwork
-                      title={featuredDeck[2].name}
-                      image={featuredDeck[2].image}
-                      logo={featuredDeck[2].logo}
-                      pattern={featuredDeck[2].pattern}
-                      accent={featuredDeck[2].accent}
-                      className="h-full w-full"
-                    />
-                  </div>
-                </motion.div>
-              )}
-
-              {featuredDeck[0] && (
-                <motion.button
-                  key={featuredDeck[0].slug}
-                  type="button"
-                  onClick={() => onInspectDossier(featuredDeck[0])}
-                  style={{ scale: leadDeckScale }}
-                  className="surface-hairline overlay-elevation cad-frame group relative z-10 w-[78%] overflow-hidden rounded-xl text-left will-change-transform"
-                >
-                  <div className="media-inset-ring relative aspect-[16/9] w-full overflow-hidden border-b border-hairline">
-                    <ProjectArtwork
-                      title={featuredDeck[0].name}
-                      image={featuredDeck[0].image}
-                      logo={featuredDeck[0].logo}
-                      pattern={featuredDeck[0].pattern}
-                      accent={featuredDeck[0].accent}
-                      className="h-full w-full"
-                    />
-                  </div>
-                  <div className="flex items-center justify-between gap-4 bg-surface/95 px-4 py-3">
-                    <div className="min-w-0">
-                      <p className="truncate font-display text-base font-bold text-ink group-hover:text-accent-soft">
-                        {featuredDeck[0].name}
-                      </p>
-                      <p className="truncate font-mono text-[11px] text-ink-muted">
-                        {featuredDeck[0].category} · {featuredDeck[0].language}
-                      </p>
-                    </div>
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-accent px-2.5 py-1 font-mono text-[11px] font-semibold text-ink-inverse">
-                      <Eye className="size-3" aria-hidden="true" />
-                      Inspect
+                  <div className="flex items-center justify-between border-b border-hairline pb-3 font-mono text-xs">
+                    <span className="inline-flex items-center gap-2 text-signal">
+                      <Layers className="size-3.5" aria-hidden="true" />
+                      LIVE LANGUAGE &amp; DOMAIN TELEMETRY
+                    </span>
+                    <span className="text-ink-subtle tabular-nums">
+                      {languageStats.length} languages · {projects.length} repos
                     </span>
                   </div>
-                </motion.button>
+
+                  <div className="flex flex-col gap-2.5">
+                    {topLangs.map((lang) => {
+                      const pct = Math.max(7, Math.round((lang.count / safeTotal) * 100));
+                      return (
+                        <div key={lang.language} className="flex items-center gap-3 font-mono text-xs">
+                          <span className="w-24 shrink-0 text-ink-secondary">{lang.language}</span>
+                          <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-raised">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-accent via-accent-soft to-signal"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <span className="w-16 text-right text-ink-subtle tabular-nums">
+                            {lang.count} ({pct}%)
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 border-t border-hairline pt-4">
+                    {clusters.map((group) => (
+                      <div
+                        key={group.cluster}
+                        className="flex items-center justify-between rounded-lg border border-hairline bg-canvas-subtle/80 px-3 py-2 font-mono text-[11px]"
+                      >
+                        <span className="truncate text-ink-secondary">{group.cluster}</span>
+                        <span className="ml-2 shrink-0 font-semibold text-accent-soft tabular-nums">
+                          {group.items.length}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
               )}
-            </motion.div>
 
-            {/* Visual Stage 2: Pure GPU-Composited Polyglot & Cluster Matrix */}
-            <motion.div
-              style={{ opacity: beat2Opacity, y: beat2Y, scale: beat2Scale }}
-              className="pointer-events-none absolute inset-0 flex items-center will-change-transform"
-            >
-              <div className="surface-hairline cad-frame flex w-full flex-col gap-5 rounded-xl border border-hairline-strong p-6">
-                <div className="flex items-center justify-between border-b border-hairline pb-3 font-mono text-xs">
-                  <span className="inline-flex items-center gap-2 text-signal">
-                    <Layers className="size-3.5" aria-hidden="true" />
-                    LIVE LANGUAGE &amp; DOMAIN TELEMETRY
-                  </span>
-                  <span className="text-ink-subtle tabular-nums">
-                    {languageStats.length} languages · {projects.length} repos
-                  </span>
-                </div>
-
-                <div className="flex flex-col gap-2.5">
-                  {topLangs.map((lang) => {
-                    const pct = Math.max(7, Math.round((lang.count / safeTotal) * 100));
-                    return (
-                      <div key={lang.language} className="flex items-center gap-3 font-mono text-xs">
-                        <span className="w-24 shrink-0 text-ink-secondary">{lang.language}</span>
-                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-raised">
-                          <div
-                            className="h-full rounded-full bg-gradient-to-r from-accent via-accent-soft to-signal"
-                            style={{ width: `${pct}%` }}
+              {activeBeat === 2 && (
+                <motion.div
+                  key={`stage-2-${shuffleSeed}`}
+                  initial={{ opacity: 0, scale: 0.97, y: 10 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.97, y: -10 }}
+                  transition={{ duration: 0.26, ease: EASE_OUT_EXPO }}
+                  className="flex w-full flex-col justify-center gap-3"
+                >
+                  {liveDemoProjects.map((proj) => (
+                    <div
+                      key={proj.slug}
+                      className="surface-hairline group flex items-center justify-between gap-4 rounded-xl border border-hairline-strong/80 p-3 transition-colors hover:border-accent/70"
+                    >
+                      <div className="flex min-w-0 items-center gap-3.5">
+                        <div className="media-inset-ring relative h-16 w-28 shrink-0 overflow-hidden rounded-lg border border-hairline">
+                          <ProjectArtwork
+                            title={proj.name}
+                            image={proj.image}
+                            logo={proj.logo}
+                            pattern={proj.pattern}
+                            accent={proj.accent}
+                            className="h-full w-full"
                           />
                         </div>
-                        <span className="w-16 text-right text-ink-subtle tabular-nums">
-                          {lang.count} ({pct}%)
-                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="truncate font-display text-base font-bold text-ink">
+                              {proj.name}
+                            </span>
+                            <span className="inline-flex items-center gap-0.5 font-mono text-[11px] text-accent-soft tabular-nums">
+                              <Star className="size-3 text-accent" aria-hidden="true" />
+                              {proj.stars}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 truncate text-xs text-ink-muted">{proj.blurb}</p>
+                        </div>
                       </div>
-                    );
-                  })}
-                </div>
 
-                <div className="grid grid-cols-2 gap-3 border-t border-hairline pt-4">
-                  {clusters.map((group) => (
-                    <div
-                      key={group.cluster}
-                      className="flex items-center justify-between rounded-lg border border-hairline bg-canvas-subtle/80 px-3 py-2 font-mono text-[11px]"
-                    >
-                      <span className="truncate text-ink-secondary">{group.cluster}</span>
-                      <span className="ml-2 shrink-0 font-semibold text-accent-soft tabular-nums">
-                        {group.items.length}
-                      </span>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onInspectDossier(proj)}
+                          className="press-tactile rounded-md border border-hairline-strong bg-surface-raised px-2.5 py-1.5 font-mono text-[11px] text-ink-secondary hover:border-accent hover:text-ink"
+                        >
+                          Dossier
+                        </button>
+                        {proj.demoUrl && (
+                          <a
+                            href={proj.demoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="press-tactile inline-flex items-center gap-1 rounded-md bg-accent px-2.5 py-1.5 font-mono text-[11px] font-semibold text-ink-inverse hover:bg-accent-soft"
+                          >
+                            Live
+                            <ArrowUpRight className="size-3" aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
                     </div>
                   ))}
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Visual Stage 3: Interactive Live Browser Demos Showcase */}
-            <motion.div
-              style={{ opacity: beat3Opacity, y: beat3Y }}
-              className="absolute inset-0 flex flex-col justify-center gap-3"
-            >
-              {liveDemoProjects.map((proj) => (
-                <div
-                  key={proj.slug}
-                  className="surface-hairline group flex items-center justify-between gap-4 rounded-xl border border-hairline-strong/80 p-3 transition-colors hover:border-accent/70"
-                >
-                  <div className="flex min-w-0 items-center gap-3.5">
-                    <div className="media-inset-ring relative h-16 w-28 shrink-0 overflow-hidden rounded-lg border border-hairline">
-                      <ProjectArtwork
-                        title={proj.name}
-                        image={proj.image}
-                        logo={proj.logo}
-                        pattern={proj.pattern}
-                        accent={proj.accent}
-                        className="h-full w-full"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="truncate font-display text-base font-bold text-ink">
-                          {proj.name}
-                        </span>
-                        <span className="inline-flex items-center gap-0.5 font-mono text-[11px] text-accent-soft tabular-nums">
-                          <Star className="size-3 text-accent" aria-hidden="true" />
-                          {proj.stars}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 truncate text-xs text-ink-muted">{proj.blurb}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => onInspectDossier(proj)}
-                      className="press-tactile rounded-md border border-hairline-strong bg-surface-raised px-2.5 py-1.5 font-mono text-[11px] text-ink-secondary hover:border-accent hover:text-ink"
-                    >
-                      Dossier
-                    </button>
-                    {proj.demoUrl && (
-                      <a
-                        href={proj.demoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="press-tactile inline-flex items-center gap-1 rounded-md bg-accent px-2.5 py-1.5 font-mono text-[11px] font-semibold text-ink-inverse hover:bg-accent-soft"
-                      >
-                        Live
-                        <ArrowUpRight className="size-3" aria-hidden="true" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </div>
