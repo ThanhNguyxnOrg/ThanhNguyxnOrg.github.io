@@ -592,7 +592,7 @@
     {
       "name": "ThanhNguyxnOrg.github.io",
       "slug": "thanhnguyxnorg.github.io",
-      "description": "Interactive 3D showcase and engineering index for ThanhNguyxnOrg — developer tools, AI workflows, and open-source utilities, with live repo telemetry.",
+      "description": "Interactive 3D showcase and engineering index for ThanhNguyxnOrg \u2014 developer tools, AI workflows, and open-source utilities, with live repo telemetry.",
       "html_url": "https://github.com/ThanhNguyxnOrg/ThanhNguyxnOrg.github.io",
       "homepage": "https://thanhnguyxnorg.github.io/",
       "language": "TypeScript",
@@ -618,7 +618,7 @@
       "default_branch": "main",
       "license": null,
       "archived": false,
-      "image": "/brand/org-github.webp",
+      "image": "/brand/thanhnguyxnorg-github-io.webp",
       "logo": "/logo.webp"
     },
     {
@@ -651,7 +651,7 @@
     {
       "name": "awesome-cert-sherpa",
       "slug": "awesome-cert-sherpa",
-      "description": "Community-driven IT certification prep — curated resources, 1,590+ original practice questions, anti-dump pledge. AWS, Azure, GCP, CISSP, CCNA, CKA & more.",
+      "description": "Community-driven IT certification prep \u2014 curated resources, 1,590+ original practice questions, anti-dump pledge. AWS, Azure, GCP, CISSP, CCNA, CKA & more.",
       "html_url": "https://github.com/ThanhNguyxnOrg/awesome-cert-sherpa",
       "homepage": "https://thanhnguyxnorg.github.io/awesome-cert-sherpa/",
       "language": "TypeScript",
@@ -1370,7 +1370,7 @@
     {
       "name": "ForgeHelm",
       "slug": "forgehelm",
-      "description": "ForgeHelm — A powerful Chrome Extension for bulk GitHub repository management. Archive, delete, transfer, manage topics, change visibility, and more — all in one place.",
+      "description": "ForgeHelm \u2014 A powerful Chrome Extension for bulk GitHub repository management. Archive, delete, transfer, manage topics, change visibility, and more \u2014 all in one place.",
       "html_url": "https://github.com/ThanhNguyxnOrg/ForgeHelm",
       "homepage": "https://github.com/ThanhNguyxnOrg/ForgeHelm/releases/latest",
       "language": "JavaScript",
