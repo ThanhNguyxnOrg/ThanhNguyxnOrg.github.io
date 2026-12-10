@@ -108,6 +108,34 @@ export const ORG_PRINCIPLES: PrincipleItem[] = [
 
 export const ORG_PROJECTS: OrgProject[] = [
   {
+    name: 'agent-skills',
+    slug: 'agent-skills',
+    repoUrl: 'https://github.com/ThanhNguyxnOrg/agent-skills',
+    description:
+      'A curated synthesis of cross-agent skills, selected and combined from community practice for ideation, research, planning, building, review, and shipping.',
+    blurb:
+      'A refined, cross-agent skills combo: fewer overlapping skills, clearer lanes, and workflows that compose across harnesses.',
+    story:
+      'Built by filtering overlapping community skills down to one winner per lane, with source attribution and update tracking instead of bulk-collecting every pack.',
+    category: 'AI & Agents',
+    language: 'Ruby',
+    license: null,
+    stars: 0,
+    forks: 0,
+    openIssues: 0,
+    pushedAt: '2026-12-10T01:04:24Z',
+    createdAt: '2026-12-09T18:10:52Z',
+    defaultBranch: 'main',
+    hasPages: false,
+    demoUrl: null,
+    homepage: null,
+    topics: ['agent-skills', 'ai-agents', 'claude-code', 'codex', 'cursor'],
+    accent: 'primary',
+    pattern: 'stack',
+    logo: '/logos/agent-skills.webp',
+    image: '/brand/agent-skills.webp',
+  },
+  {
     name: 'cp-sync',
     slug: 'cp-sync',
     repoUrl: 'https://github.com/ThanhNguyxnOrg/cp-sync',
