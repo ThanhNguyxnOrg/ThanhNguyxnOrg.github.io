@@ -177,29 +177,32 @@ export default function TelemetryCube3D({
     };
     motionQuery.addEventListener('change', onMotionChange);
 
-    const isSoftwareGl = (() => {
-      const probe = document.createElement('canvas');
-      const gl = probe.getContext('webgl2') || probe.getContext('webgl');
-      if (!gl) return true;
-      const ext = gl.getExtension('WEBGL_debug_renderer_info');
-      const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-      const gpu = String(gl.getParameter(param));
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-      return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-    })();
-
     const width = Math.max(mount.clientWidth, 260);
     const height = Math.max(mount.clientHeight, 300);
+    const lowCoreDevice = typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 8) <= 4;
 
     const renderer = new THREE.WebGLRenderer({
-      antialias: !isSoftwareGl,
+      antialias: !lowCoreDevice,
       powerPreference: 'high-performance',
       alpha: false,
     });
+    const isSoftwareGl = (() => {
+      try {
+        const gl = renderer.getContext();
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+        const gpu = String(gl.getParameter(param));
+        return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+      } catch {
+        return false;
+      }
+    })();
+
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.22;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.75));
+    const maxDpr = isSoftwareGl ? 1 : lowCoreDevice ? 1.25 : 1.5;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setSize(width, height, false);
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
@@ -224,10 +227,19 @@ export default function TelemetryCube3D({
     scene.background = new THREE.Color(bgHex);
     scene.fog = new THREE.FogExp2(bgHex, 0.045);
 
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = envTex;
-    pmrem.dispose();
+    // Defer PMREM RoomEnvironment baking until after first frame so tab switching never freezes
+    let envTex: THREE.Texture | null = null;
+    const envTimer = window.setTimeout(() => {
+      if (isDisposed) return;
+      try {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        scene.environment = envTex;
+        pmrem.dispose();
+      } catch {
+        // Keep direct lighting fallback
+      }
+    }, 120);
 
     const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 40);
     camera.position.copy(DEFAULT_CAM_POS);
@@ -775,7 +787,8 @@ export default function TelemetryCube3D({
       cyanFiberMat.dispose();
       moteMat.dispose();
       brushedTex.dispose();
-      envTex.dispose();
+      window.clearTimeout(envTimer);
+      envTex?.dispose();
       renderer.dispose();
     };
   }, []);

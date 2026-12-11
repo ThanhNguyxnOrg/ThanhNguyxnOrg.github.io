@@ -340,8 +340,10 @@ export default function App() {
 
     if (scrollTargetId) {
       scrollToElement(scrollTargetId, alreadyOnPage);
-    } else {
+    } else if (alreadyOnPage) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      window.scrollTo(0, 0);
     }
   };
 
@@ -602,7 +604,12 @@ export default function App() {
       </div>
 
       <main id="main-content" className={activePage === 'overview' ? '' : 'pt-24'}>
-        <div key={activePage}>
+        <motion.div
+          key={activePage}
+          initial={prefersReducedMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.16, ease: 'easeOut' }}
+        >
         {activePage === 'overview' && (
           <>
         {/* HERO SECTION: Taste-Skill Solar Horizon + Asymmetric 3D Astrolabe */}
@@ -1056,7 +1063,7 @@ export default function App() {
             onOpenArchive={() => navigateToPage('archive')}
           />
         )}
-        </div>
+        </motion.div>
       </main>
 
       <ScrollScrubbedClosingWordmark />
