@@ -15,7 +15,7 @@ import {
   Star,
 } from 'lucide-react';
 import type { OrgProject } from '../data/orgData';
-import { createRendererOrFallback, supportsWebGL } from '../utils/webgl';
+import { createRendererOrFallback } from '../utils/webgl';
 import {
   assessProjectScientifically,
   ORBITAL_RING_TILTS,
@@ -200,7 +200,7 @@ export default function OrbitalScene3D({
       return others[Math.floor(Math.random() * others.length)] ?? current;
     };
     const id = window.setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || !stateRef.current.isVisible) return;
       setFinish((cur) => pick(finishes, cur));
       setCameraPreset((cur) => pick(presets, cur));
     }, 9000);
@@ -208,7 +208,9 @@ export default function OrbitalScene3D({
   }, [paused]);
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
   const [contextLost, setContextLost] = useState<boolean>(false);
-  const [useFallback, setUseFallback] = useState(() => !supportsWebGL());
+  const [useFallback, setUseFallback] = useState(
+    () => typeof window === 'undefined' || (typeof WebGL2RenderingContext === 'undefined' && typeof WebGLRenderingContext === 'undefined'),
+  );
 
   const applyFinishRef = useRef<((mode: MaterialFinish) => void) | null>(null);
 
@@ -270,22 +272,12 @@ export default function OrbitalScene3D({
     const outerContainer = containerRef.current;
     if (!mount || !outerContainer) return;
 
-    const isSoftwareGl = (() => {
-      const probeCanvas = document.createElement('canvas');
-      const gl = probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl');
-      if (!gl) return true;
-      const ext = gl.getExtension('WEBGL_debug_renderer_info');
-      const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-      const gpu = String(gl.getParameter(param));
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-      return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-    })();
-
     const width = Math.max(mount.clientWidth, 280);
     const height = Math.max(mount.clientHeight, 360);
+    const lowCoreDevice = typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 8) <= 4;
 
     const initializedRenderer = createRendererOrFallback(!useFallback, () => new THREE.WebGLRenderer({
-      antialias: !isSoftwareGl,
+      antialias: !lowCoreDevice,
       powerPreference: 'high-performance',
       alpha: false,
     }));
@@ -294,6 +286,19 @@ export default function OrbitalScene3D({
       return;
     }
     const renderer = initializedRenderer;
+
+    // Detect software GL on the single active context (avoids spinning up throwaway WebGL contexts)
+    const isSoftwareGl = (() => {
+      try {
+        const gl = renderer.getContext();
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+        const gpu = String(gl.getParameter(param));
+        return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+      } catch {
+        return false;
+      }
+    })();
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     stateRef.current.reducedMotion = motionQuery.matches;
@@ -304,7 +309,8 @@ export default function OrbitalScene3D({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.2;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.5));
+    const maxDpr = isSoftwareGl ? 1 : lowCoreDevice ? 1.25 : 1.5;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setSize(width, height, false);
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
@@ -329,10 +335,19 @@ export default function OrbitalScene3D({
     scene.background = new THREE.Color(bgHex);
     scene.fog = new THREE.FogExp2(bgHex, 0.02);
 
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = envTexture;
-    pmremGenerator.dispose();
+    // Defer PMREM RoomEnvironment cubemap baking until after first frame paints so startup never stalls
+    let envTexture: THREE.Texture | null = null;
+    const envTimer = window.setTimeout(() => {
+      if (isDisposed) return;
+      try {
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+        scene.environment = envTexture;
+        pmremGenerator.dispose();
+      } catch {
+        // Fallback to direct hemisphere + key lighting if PMREM fails
+      }
+    }, 140);
 
     const aspect = width / height;
     const camera = new THREE.PerspectiveCamera(aspect < 0.95 ? 52 : 39, aspect, 0.1, 110);
@@ -690,11 +705,11 @@ export default function OrbitalScene3D({
     coreAnchorGroup.position.set(0, CORE_Y, 0);
     masterGroup.add(coreAnchorGroup);
 
-    const coreMesh = new THREE.Mesh(new THREE.SphereGeometry(0.72, 32, 24), corePlasmaMat);
+    const coreMesh = new THREE.Mesh(new THREE.SphereGeometry(0.72, 22, 16), corePlasmaMat);
     coreAnchorGroup.add(coreMesh);
 
     const coreGlassShell = new THREE.Mesh(
-      new THREE.SphereGeometry(0.84, 36, 28),
+      new THREE.SphereGeometry(0.84, 24, 18),
       coreGlassShellMat,
     );
     coreAnchorGroup.add(coreGlassShell);
@@ -738,9 +753,9 @@ export default function OrbitalScene3D({
 
     // Fine Glowing Cyan Energy Filaments weaving around the Gimbal Assembly
     const cyanArcGroup = new THREE.Group();
-    const cyanArcGeoA = new THREE.TorusGeometry(1.29, 0.008, 6, 96);
-    const cyanArcGeoB = new THREE.TorusGeometry(1.56, 0.008, 6, 96);
-    const cyanArcGeoC = new THREE.TorusGeometry(1.94, 0.007, 6, 108);
+    const cyanArcGeoA = new THREE.TorusGeometry(1.29, 0.008, 6, 64);
+    const cyanArcGeoB = new THREE.TorusGeometry(1.56, 0.008, 6, 64);
+    const cyanArcGeoC = new THREE.TorusGeometry(1.94, 0.007, 6, 64);
     const cyanArcA = new THREE.Mesh(cyanArcGeoA, cyanFilamentMat);
     cyanArcA.rotation.set(Math.PI * 0.36, 0.55, 0.2);
     const cyanArcB = new THREE.Mesh(cyanArcGeoB, cyanFilamentMat);
@@ -771,13 +786,13 @@ export default function OrbitalScene3D({
 
       // Twin-rail ladder truss + parallel outer/inner fine guide wires
       const trackAssembly = new THREE.Group();
-      const innerRailGeo = new THREE.TorusGeometry(cfg.baseRadius - 0.13, 0.018, 8, 108);
+      const innerRailGeo = new THREE.TorusGeometry(cfg.baseRadius - 0.13, 0.018, 6, 64);
       innerRailGeo.rotateX(Math.PI / 2);
-      const outerRailGeo = new THREE.TorusGeometry(cfg.baseRadius + 0.13, 0.018, 8, 108);
+      const outerRailGeo = new THREE.TorusGeometry(cfg.baseRadius + 0.13, 0.018, 6, 64);
       outerRailGeo.rotateX(Math.PI / 2);
-      const guideWireGeoA = new THREE.TorusGeometry(cfg.baseRadius - 0.28, 0.007, 6, 108);
+      const guideWireGeoA = new THREE.TorusGeometry(cfg.baseRadius - 0.28, 0.007, 5, 64);
       guideWireGeoA.rotateX(Math.PI / 2);
-      const guideWireGeoB = new THREE.TorusGeometry(cfg.baseRadius + 0.28, 0.007, 6, 108);
+      const guideWireGeoB = new THREE.TorusGeometry(cfg.baseRadius + 0.28, 0.007, 5, 64);
       guideWireGeoB.rotateX(Math.PI / 2);
 
       const railMat = ringIdx === 0 ? gimbalOuterMat : darkStructuralMat;
@@ -907,22 +922,22 @@ export default function OrbitalScene3D({
     // Shared Faceted Polyhedral & Wireframe-Caged Satellite Geometries
     const sharedGeos = {
       aiCore: new THREE.IcosahedronGeometry(0.25, 0),
-      aiRingA: new THREE.TorusGeometry(0.41, 0.016, 8, 36),
-      aiRingB: new THREE.TorusGeometry(0.32, 0.012, 6, 30),
+      aiRingA: new THREE.TorusGeometry(0.41, 0.016, 6, 24),
+      aiRingB: new THREE.TorusGeometry(0.32, 0.012, 6, 20),
 
       sysCore: new THREE.OctahedronGeometry(0.24, 0),
-      sysCollar: new THREE.TorusGeometry(0.24, 0.016, 8, 24),
-      sysRing: new THREE.TorusGeometry(0.42, 0.016, 8, 36),
+      sysCollar: new THREE.TorusGeometry(0.24, 0.016, 6, 18),
+      sysRing: new THREE.TorusGeometry(0.42, 0.016, 6, 24),
       sysMast: new THREE.CylinderGeometry(0.014, 0.014, 0.56, 6),
       solarWing: new THREE.BoxGeometry(0.34, 0.012, 0.11),
 
       mediaCore: new THREE.DodecahedronGeometry(0.24, 0),
       mediaFlagshipCore: new THREE.IcosahedronGeometry(0.27, 1),
-      mediaRing: new THREE.TorusGeometry(0.42, 0.016, 8, 36),
+      mediaRing: new THREE.TorusGeometry(0.42, 0.016, 6, 24),
 
       learnCore: new THREE.IcosahedronGeometry(0.23, 1),
-      learnBand: new THREE.TorusGeometry(0.27, 0.014, 8, 28),
-      learnRing: new THREE.TorusGeometry(0.4, 0.016, 8, 36),
+      learnBand: new THREE.TorusGeometry(0.27, 0.014, 6, 20),
+      learnRing: new THREE.TorusGeometry(0.4, 0.016, 6, 24),
       learnBeacon: new THREE.ConeGeometry(0.08, 0.16, 6),
 
       cubeCore: new THREE.BoxGeometry(0.25, 0.25, 0.25),
@@ -1668,7 +1683,8 @@ export default function OrbitalScene3D({
       satHitMat.dispose();
       brushedTexture.dispose();
       radialGlowTexture.dispose();
-      envTexture.dispose();
+      window.clearTimeout(envTimer);
+      envTexture?.dispose();
       renderer.dispose();
     };
   }, [useFallback]);
