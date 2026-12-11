@@ -4,7 +4,7 @@
  */
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { LayoutGroup, MotionConfig, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { MotionConfig, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -113,6 +113,13 @@ export default function App() {
     return 'overview';
   });
   const scrollSpyLockUntilRef = useRef<number>(0);
+  const navContainerRef = useRef<HTMLElement>(null);
+  const navBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [navRail, setNavRail] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
   const [selected3DSlug, setSelected3DSlug] = useState<string>(() => {
     const initial = getInitialSyncState().projects;
     const flagship =
@@ -282,9 +289,16 @@ export default function App() {
       if (!rafId) rafId = window.requestAnimationFrame(updateSection);
     };
     updateSection();
+    const unlockOnUserInput = () => {
+      scrollSpyLockUntilRef.current = 0;
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('wheel', unlockOnUserInput, { passive: true });
+    window.addEventListener('touchstart', unlockOnUserInput, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('wheel', unlockOnUserInput);
+      window.removeEventListener('touchstart', unlockOnUserInput);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [activePage]);
@@ -293,15 +307,18 @@ export default function App() {
     .sort((a, b) => b.stars - a.stars || b.forks - a.forks || b.pushedAt.localeCompare(a.pushedAt))
     .slice(0, 4);
 
-  const scrollToElement = (id: string, immediate = false) => {
+  const scrollToElement = (id: string, smooth = true) => {
     const performScroll = () => {
       const el = document.getElementById(id);
       if (!el) return;
       const navOffset = id === 'orbital-lab' ? 120 : 84;
       const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - navOffset);
-      window.scrollTo({ top, behavior: 'smooth' });
+      window.scrollTo({
+        top,
+        behavior: (smooth ? 'smooth' : 'instant') as ScrollBehavior,
+      });
     };
-    if (immediate) {
+    if (smooth) {
       performScroll();
     } else {
       window.requestAnimationFrame(() => {
@@ -316,7 +333,7 @@ export default function App() {
     setActivePage(page);
 
     if (page === 'overview') {
-      scrollSpyLockUntilRef.current = performance.now() + 750;
+      scrollSpyLockUntilRef.current = performance.now() + (alreadyOnPage ? 1400 : 400);
       if (scrollTargetId === 'projects') {
         setActiveOverviewSection('projects');
       } else if (scrollTargetId === 'journey') {
@@ -343,11 +360,23 @@ export default function App() {
     } else if (alreadyOnPage) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
   };
 
   const activeNavKey = activePage === 'overview' ? activeOverviewSection : activePage;
+
+  // Measure active desktop nav button via offsetLeft/offsetWidth (immune to window.scrollY)
+  useEffect(() => {
+    const measure = () => {
+      const btn = navBtnRefs.current[activeNavKey];
+      if (!btn) return;
+      setNavRail({ left: btn.offsetLeft, width: btn.offsetWidth, ready: true });
+    };
+    measure();
+    window.addEventListener('resize', measure, { passive: true });
+    return () => window.removeEventListener('resize', measure);
+  }, [activeNavKey]);
 
   const handleFocusIn3D = (project: OrgProject) => {
     setSelected3DSlug(project.slug);
@@ -393,98 +422,46 @@ export default function App() {
           </button>
 
           {/* Zone 2: 5 concise single-line navigation links */}
-          <LayoutGroup id="primary-nav">
           <nav
+            ref={navContainerRef}
             aria-label="Primary Navigation"
-            className="hidden items-center gap-3 text-xs font-medium text-white/75 md:flex lg:gap-6 lg:text-[13px]"
+            className="relative hidden items-center gap-3 text-xs font-medium text-white/75 md:flex lg:gap-6 lg:text-[13px]"
           >
-            <button
-              type="button"
-              onClick={() => navigateToPage('overview')}
-              aria-current={activeNavKey === 'overview' ? 'page' : undefined}
-              className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
-                activeNavKey === 'overview' ? 'text-white' : 'hover:text-white'
-              }`}
-            >
-              Overview
-              {activeNavKey === 'overview' && (
-                <motion.span
-                  layoutId="nav-active-rail"
-                  transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                  className="absolute right-0 -bottom-1 left-0 h-[2px] rounded-full bg-[oklch(72%_0.20_38)]"
-                />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateToPage('overview', 'projects')}
-              aria-current={activeNavKey === 'projects' ? 'location' : undefined}
-              className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
-                activeNavKey === 'projects' ? 'text-white' : 'hover:text-white'
-              }`}
-            >
-              Featured
-              {activeNavKey === 'projects' && (
-                <motion.span
-                  layoutId="nav-active-rail"
-                  transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                  className="absolute right-0 -bottom-1 left-0 h-[2px] rounded-full bg-[oklch(72%_0.20_38)]"
-                />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateToPage('overview', 'journey')}
-              aria-current={activeNavKey === 'journey' ? 'location' : undefined}
-              className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
-                activeNavKey === 'journey' ? 'text-white' : 'hover:text-white'
-              }`}
-            >
-              Journey
-              {activeNavKey === 'journey' && (
-                <motion.span
-                  layoutId="nav-active-rail"
-                  transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                  className="absolute right-0 -bottom-1 left-0 h-[2px] rounded-full bg-[oklch(72%_0.20_38)]"
-                />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateToPage('ecosystem')}
-              aria-current={activePage === 'ecosystem' ? 'page' : undefined}
-              className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
-                activePage === 'ecosystem' ? 'text-white' : 'hover:text-white'
-              }`}
-            >
-              Stack &amp; Sync
-              {activePage === 'ecosystem' && (
-                <motion.span
-                  layoutId="nav-active-rail"
-                  transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                  className="absolute right-0 -bottom-1 left-0 h-[2px] rounded-full bg-[oklch(72%_0.20_38)]"
-                />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateToPage('archive')}
-              aria-current={activePage === 'archive' ? 'page' : undefined}
-              className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
-                activePage === 'archive' ? 'text-white' : 'hover:text-white'
-              }`}
-            >
-              Archive
-              {activePage === 'archive' && (
-                <motion.span
-                  layoutId="nav-active-rail"
-                  transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                  className="absolute right-0 -bottom-1 left-0 h-[2px] rounded-full bg-[oklch(72%_0.20_38)]"
-                />
-              )}
-            </button>
+            {(
+              [
+                { key: 'overview', label: 'Overview', page: 'overview' as ActivePage, target: undefined, current: 'page' as const },
+                { key: 'projects', label: 'Featured', page: 'overview' as ActivePage, target: 'projects', current: 'location' as const },
+                { key: 'journey', label: 'Journey', page: 'overview' as ActivePage, target: 'journey', current: 'location' as const },
+                { key: 'ecosystem', label: 'Stack & Sync', page: 'ecosystem' as ActivePage, target: undefined, current: 'page' as const },
+                { key: 'archive', label: 'Archive', page: 'archive' as ActivePage, target: undefined, current: 'page' as const },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.key}
+                ref={(el) => {
+                  navBtnRefs.current[item.key] = el;
+                }}
+                type="button"
+                onClick={() => navigateToPage(item.page, item.target)}
+                aria-current={activeNavKey === item.key ? item.current : undefined}
+                className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
+                  activeNavKey === item.key ? 'text-white' : 'hover:text-white'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+            <span
+              aria-hidden="true"
+              data-testid="nav-active-rail"
+              className="pointer-events-none absolute -bottom-1 left-0 h-[2px] rounded-full bg-[oklch(72%_0.20_38)] transition-[transform,width,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+              style={{
+                width: `${navRail.width}px`,
+                transform: `translate3d(${navRail.left}px, 0, 0)`,
+                opacity: navRail.ready ? 1 : 0,
+              }}
+            />
           </nav>
-          </LayoutGroup>
 
           {/* Zone 3: Quick Jump + Crisp White Pill CTA + Mobile Toggle */}
           <div className="flex items-center gap-2 shrink-0">
