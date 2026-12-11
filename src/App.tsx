@@ -105,6 +105,14 @@ export default function App() {
   const [activePage, setActivePage] = useState<ActivePage>(() =>
     typeof window !== 'undefined' ? parseHashToPage(window.location.hash) : 'overview',
   );
+  const [activeOverviewSection, setActiveOverviewSection] = useState<'overview' | 'projects' | 'journey'>(() => {
+    if (typeof window === 'undefined') return 'overview';
+    const h = window.location.hash.toLowerCase();
+    if (h === '#projects' || h === '#/projects') return 'projects';
+    if (h === '#journey' || h === '#/journey') return 'journey';
+    return 'overview';
+  });
+  const scrollSpyLockUntilRef = useRef<number>(0);
   const [selected3DSlug, setSelected3DSlug] = useState<string>(() => {
     const initial = getInitialSyncState().projects;
     const flagship =
@@ -197,40 +205,126 @@ export default function App() {
   const selected3DProject = activeProjects[selectedIndex] ?? activeProjects[0];
   const liveLanguageStats = computeLanguageBreakdown(activeProjects);
   const topLanguageSummary = formatTopLanguageCodes(liveLanguageStats, 6);
-  // Warm the HTTP cache for every banner and logo so cards, deck and modals paint instantly.
+  // Gently warm the HTTP cache in small idle batches after initial hero + 3D paint settles.
   useEffect(() => {
-    const urls = activeProjects.flatMap((proj) => [proj.image, proj.logo]).filter((u): u is string => Boolean(u));
-    // Hold references so decoded bitmaps stay in memory for instant paints.
-    const held = urls.map((url) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = url;
-      void img.decode?.().catch(() => undefined);
-      return img;
-    });
+    const urls = Array.from(
+      new Set(
+        activeProjects
+          .flatMap((proj) => [proj.image, proj.logo])
+          .filter((u): u is string => Boolean(u)),
+      ),
+    );
+    let cancelled = false;
+    const held: HTMLImageElement[] = [];
+    let cursor = 0;
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | null = null;
+
+    const loadBatch = () => {
+      if (cancelled) return;
+      const end = Math.min(cursor + 4, urls.length);
+      for (; cursor < end; cursor += 1) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = urls[cursor];
+        held.push(img);
+      }
+      if (cursor < urls.length) {
+        if (w.requestIdleCallback) {
+          idleId = w.requestIdleCallback(loadBatch, { timeout: 1200 });
+        } else {
+          idleId = window.setTimeout(loadBatch, 180);
+        }
+      }
+    };
+
+    const startTimer = window.setTimeout(() => {
+      if (w.requestIdleCallback) {
+        idleId = w.requestIdleCallback(loadBatch, { timeout: 1200 });
+      } else {
+        loadBatch();
+      }
+    }, 900);
+
     return () => {
+      cancelled = true;
+      window.clearTimeout(startTimer);
+      if (idleId !== null) {
+        if (w.cancelIdleCallback) w.cancelIdleCallback(idleId);
+        else window.clearTimeout(idleId);
+      }
       held.length = 0;
     };
   }, [activeProjects]);
+
+  // Passive scroll-spy for Overview / Featured / Journey nav highlight
+  useEffect(() => {
+    if (activePage !== 'overview') return;
+    let rafId = 0;
+    const updateSection = () => {
+      rafId = 0;
+      if (performance.now() < scrollSpyLockUntilRef.current) return;
+      const journeyEl = document.getElementById('journey');
+      const projectsEl = document.getElementById('projects');
+      const threshold = window.innerHeight * 0.36;
+      if (journeyEl && journeyEl.getBoundingClientRect().top <= threshold) {
+        setActiveOverviewSection((prev) => (prev === 'journey' ? prev : 'journey'));
+      } else if (projectsEl && projectsEl.getBoundingClientRect().top <= threshold) {
+        setActiveOverviewSection((prev) => (prev === 'projects' ? prev : 'projects'));
+      } else {
+        setActiveOverviewSection((prev) => (prev === 'overview' ? prev : 'overview'));
+      }
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateSection);
+    };
+    updateSection();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [activePage]);
 
   const topFooterFlagships = [...activeProjects]
     .sort((a, b) => b.stars - a.stars || b.forks - a.forks || b.pushedAt.localeCompare(a.pushedAt))
     .slice(0, 4);
 
-  const scrollToElement = (id: string) => {
-    window.requestAnimationFrame(() => {
-      window.setTimeout(() => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: id === 'orbital-lab' ? 'center' : 'start' });
-        }
-      }, 60);
-    });
+  const scrollToElement = (id: string, immediate = false) => {
+    const performScroll = () => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const navOffset = id === 'orbital-lab' ? 120 : 84;
+      const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - navOffset);
+      window.scrollTo({ top, behavior: 'smooth' });
+    };
+    if (immediate) {
+      performScroll();
+    } else {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(performScroll);
+      });
+    }
   };
 
   const navigateToPage = (page: ActivePage, scrollTargetId?: string) => {
     setMobileNavOpen(false);
+    const alreadyOnPage = activePage === page;
     setActivePage(page);
+
+    if (page === 'overview') {
+      scrollSpyLockUntilRef.current = performance.now() + 750;
+      if (scrollTargetId === 'projects') {
+        setActiveOverviewSection('projects');
+      } else if (scrollTargetId === 'journey') {
+        setActiveOverviewSection('journey');
+      } else {
+        setActiveOverviewSection('overview');
+      }
+    }
 
     const nextHash =
       page === 'archive'
@@ -245,11 +339,13 @@ export default function App() {
     }
 
     if (scrollTargetId) {
-      scrollToElement(scrollTargetId);
+      scrollToElement(scrollTargetId, alreadyOnPage);
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
+
+  const activeNavKey = activePage === 'overview' ? activeOverviewSection : activePage;
 
   const handleFocusIn3D = (project: OrgProject) => {
     setSelected3DSlug(project.slug);
@@ -303,13 +399,13 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigateToPage('overview')}
-              aria-current={activePage === 'overview' ? 'page' : undefined}
+              aria-current={activeNavKey === 'overview' ? 'page' : undefined}
               className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
-                activePage === 'overview' ? 'text-white' : 'hover:text-white'
+                activeNavKey === 'overview' ? 'text-white' : 'hover:text-white'
               }`}
             >
               Overview
-              {activePage === 'overview' && (
+              {activeNavKey === 'overview' && (
                 <motion.span
                   layoutId="nav-active-rail"
                   transition={{ type: 'spring', stiffness: 420, damping: 36 }}
@@ -320,16 +416,36 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigateToPage('overview', 'projects')}
-              className="py-1 transition-colors hover:text-white whitespace-nowrap shrink-0"
+              aria-current={activeNavKey === 'projects' ? 'location' : undefined}
+              className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
+                activeNavKey === 'projects' ? 'text-white' : 'hover:text-white'
+              }`}
             >
               Featured
+              {activeNavKey === 'projects' && (
+                <motion.span
+                  layoutId="nav-active-rail"
+                  transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                  className="absolute right-0 -bottom-1 left-0 h-[2px] rounded-full bg-[oklch(72%_0.20_38)]"
+                />
+              )}
             </button>
             <button
               type="button"
               onClick={() => navigateToPage('overview', 'journey')}
-              className="py-1 transition-colors hover:text-white whitespace-nowrap shrink-0"
+              aria-current={activeNavKey === 'journey' ? 'location' : undefined}
+              className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
+                activeNavKey === 'journey' ? 'text-white' : 'hover:text-white'
+              }`}
             >
               Journey
+              {activeNavKey === 'journey' && (
+                <motion.span
+                  layoutId="nav-active-rail"
+                  transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                  className="absolute right-0 -bottom-1 left-0 h-[2px] rounded-full bg-[oklch(72%_0.20_38)]"
+                />
+              )}
             </button>
             <button
               type="button"
@@ -416,7 +532,7 @@ export default function App() {
                   type="button"
                   onClick={() => navigateToPage('overview')}
                   className={`block w-full rounded-lg px-2 py-2 text-left hover:bg-white/10 ${
-                    activePage === 'overview' ? 'text-[oklch(78%_0.18_42)]' : ''
+                    activeNavKey === 'overview' ? 'text-[oklch(78%_0.18_42)]' : ''
                   }`}
                 >
                   Overview
@@ -426,7 +542,9 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => navigateToPage('overview', 'projects')}
-                  className="block w-full rounded-lg px-2 py-2 text-left hover:bg-white/10"
+                  className={`block w-full rounded-lg px-2 py-2 text-left hover:bg-white/10 ${
+                    activeNavKey === 'projects' ? 'text-[oklch(78%_0.18_42)]' : ''
+                  }`}
                 >
                   Featured Releases
                 </button>
@@ -435,7 +553,9 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => navigateToPage('overview', 'journey')}
-                  className="block w-full rounded-lg px-2 py-2 text-left hover:bg-white/10"
+                  className={`block w-full rounded-lg px-2 py-2 text-left hover:bg-white/10 ${
+                    activeNavKey === 'journey' ? 'text-[oklch(78%_0.18_42)]' : ''
+                  }`}
                 >
                   Second Lives Journey
                 </button>
