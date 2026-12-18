@@ -108,6 +108,45 @@ export const ORG_PRINCIPLES: PrincipleItem[] = [
 
 export const ORG_PROJECTS: OrgProject[] = [
   {
+    name: 'research-paper-writing',
+    slug: 'research-paper-writing',
+    repoUrl: 'https://github.com/ThanhNguyxnOrg/research-paper-writing',
+    description:
+      'Evidence-grounded Agent Skill for planning, drafting, revising, reviewing, and preparing scholarly research papers.',
+    blurb:
+      'A research-writing skill that ties every claim to evidence: no invented citations, results, or approvals.',
+    story:
+      'Built around claim-and-evidence mapping, design-specific profiles, reporting standards, and current venue-policy checks instead of generic academic prose polishing.',
+    category: 'AI & Agents',
+    language: 'Python',
+    license: 'CC-BY-4.0',
+    stars: 0,
+    forks: 0,
+    openIssues: 0,
+    pushedAt: '2026-12-18T09:58:33Z',
+    createdAt: '2026-12-18T08:59:47Z',
+    defaultBranch: 'main',
+    hasPages: false,
+    demoUrl: null,
+    homepage: 'https://thanhnguyxnorg.github.io/',
+    topics: [
+      'agent-skills',
+      'academic-writing',
+      'research-paper',
+      'scientific-writing',
+      'peer-review',
+      'claude-code',
+      'codex',
+      'latex',
+      'reproducibility',
+      'research-integrity',
+    ],
+    accent: 'primary',
+    pattern: 'stack',
+    logo: '/logos/research-paper-writing.webp',
+    image: '/brand/research-paper-writing.webp',
+  },
+  {
     name: 'agent-skills',
     slug: 'agent-skills',
     repoUrl: 'https://github.com/ThanhNguyxnOrg/agent-skills',
