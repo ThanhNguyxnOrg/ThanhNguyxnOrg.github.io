@@ -1727,7 +1727,7 @@ export default function OrbitalScene3D({
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 42%, transparent 56%, rgba(7, 9, 15, 0.72) 100%)',
+            'radial-gradient(circle at 50% 42%, transparent 56%, color-mix(in oklch, var(--color-canvas) 76%, transparent) 100%)',
         }}
       />
 

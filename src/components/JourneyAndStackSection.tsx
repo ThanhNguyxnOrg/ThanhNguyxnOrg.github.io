@@ -109,7 +109,7 @@ export default function JourneyAndStackSection({
               >
                 <motion.div
                   style={{ scaleX: prefersReducedMotion ? 1 : principlesProgress }}
-                  className="h-full origin-left bg-gradient-to-r from-accent via-accent-soft to-signal will-change-transform"
+                  className="h-full origin-left bg-gradient-to-r from-accent via-accent-soft to-signal"
                 />
               </div>
 

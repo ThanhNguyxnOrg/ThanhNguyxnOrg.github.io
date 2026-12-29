@@ -111,7 +111,7 @@ export function HeroAmbientBackdrop() {
         className="absolute -top-36 left-1/4 h-[380px] w-[620px] -translate-x-1/2 rounded-full opacity-20 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle, rgba(245, 158, 11, 0.34) 0%, rgba(56, 189, 248, 0.08) 55%, transparent 100%)',
+            'radial-gradient(circle, color-mix(in oklch, var(--color-accent) 34%, transparent) 0%, color-mix(in oklch, var(--color-signal) 8%, transparent) 55%, transparent 100%)',
         }}
       />
     </div>
@@ -131,8 +131,8 @@ export function DotMatrixBackdrop({
   const posX = align === 'left' ? '18%' : align === 'right' ? '82%' : '50%';
   const glowColor =
     tint === 'amber'
-      ? 'rgba(245, 158, 11, 0.09)'
-      : 'rgba(56, 189, 248, 0.085)';
+      ? 'color-mix(in oklch, var(--color-accent) 9%, transparent)'
+      : 'color-mix(in oklch, var(--color-signal) 8.5%, transparent)';
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -237,7 +237,7 @@ export function PrincipleDiagram({ index }: { index: number }) {
             width="44"
             height="40"
             rx="6"
-            fill="rgba(245,158,11,0.08)"
+            fill="color-mix(in oklch, var(--color-accent) 8%, transparent)"
             stroke="var(--color-accent)"
             strokeOpacity="0.8"
             strokeWidth="1.25"
@@ -295,7 +295,7 @@ export function PrincipleDiagram({ index }: { index: number }) {
           />
 
           {/* Center core & probe satellites */}
-          <circle cx="110" cy="42" r="7" fill="rgba(245,158,11,0.14)" stroke="var(--color-accent)" strokeWidth="1.2" />
+          <circle cx="110" cy="42" r="7" fill="color-mix(in oklch, var(--color-accent) 14%, transparent)" stroke="var(--color-accent)" strokeWidth="1.2" />
           <circle cx="110" cy="42" r="2.5" fill="var(--color-accent-soft)" />
           <circle cx="168" cy="27" r="3" fill="var(--color-signal)" className="svg-pulse-node" />
           <circle cx="52" cy="56" r="2.5" fill="var(--color-accent)" />
@@ -334,7 +334,7 @@ export function PrincipleDiagram({ index }: { index: number }) {
           <circle cx="56" cy="55" r="2.5" fill="var(--color-canvas-subtle)" stroke="var(--color-accent)" strokeWidth="1.2" />
           <circle cx="102" cy="40" r="2.8" fill="var(--color-canvas-subtle)" stroke="var(--color-accent-soft)" strokeWidth="1.25" />
           <circle cx="150" cy="25" r="2.8" fill="var(--color-canvas-subtle)" stroke="var(--color-signal)" strokeWidth="1.25" />
-          <circle cx="196" cy="14" r="4" fill="rgba(56,189,248,0.22)" stroke="var(--color-signal)" strokeWidth="1.3" className="svg-pulse-node" />
+          <circle cx="196" cy="14" r="4" fill="color-mix(in oklch, var(--color-signal) 22%, transparent)" stroke="var(--color-signal)" strokeWidth="1.3" className="svg-pulse-node" />
           <circle cx="196" cy="14" r="1.8" fill="var(--color-ink)" />
 
           <defs>
@@ -362,7 +362,7 @@ export function PrincipleDiagram({ index }: { index: number }) {
           {/* Rebuilt precision concentric core */}
           <circle cx="168" cy="42" r="25" stroke="var(--color-signal)" strokeOpacity="0.4" strokeWidth="1" strokeDasharray="4 4" className="svg-orbit-spin" />
           <circle cx="168" cy="42" r="17" stroke="var(--color-accent)" strokeOpacity="0.75" strokeWidth="1.3" />
-          <circle cx="168" cy="42" r="9" fill="rgba(245,158,11,0.14)" stroke="var(--color-accent-soft)" strokeWidth="1.2" />
+          <circle cx="168" cy="42" r="9" fill="color-mix(in oklch, var(--color-accent) 14%, transparent)" stroke="var(--color-accent-soft)" strokeWidth="1.2" />
           <circle cx="168" cy="42" r="3" fill="var(--color-accent-soft)" className="svg-pulse-node" />
         </svg>
       )}
