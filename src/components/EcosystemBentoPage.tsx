@@ -132,7 +132,7 @@ export default function EcosystemBentoPage({
           className="pointer-events-none absolute -top-28 left-1/4 h-[320px] w-[540px] -translate-x-1/2 rounded-full opacity-20 blur-3xl"
           style={{
             background:
-              'radial-gradient(circle, rgba(245, 158, 11, 0.28) 0%, rgba(56, 189, 248, 0.1) 55%, transparent 100%)',
+              'radial-gradient(circle, color-mix(in oklch, var(--color-accent) 28%, transparent) 0%, color-mix(in oklch, var(--color-signal) 10%, transparent) 55%, transparent 100%)',
           }}
         />
       <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 pt-10 sm:px-6 md:pt-14 lg:px-10">

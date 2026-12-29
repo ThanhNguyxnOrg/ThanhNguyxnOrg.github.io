@@ -16,10 +16,10 @@ export default function TechStackGrid() {
                   <a
                     href={item.docsUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     title={label}
                     aria-label={label}
-                    className="flex size-12 items-center justify-center rounded-xl border border-hairline bg-[#0E1320] transition-colors hover:border-accent"
+                    className="flex size-12 items-center justify-center rounded-xl border border-hairline bg-surface transition-colors hover:border-accent"
                   >
                     <img
                       src={item.svg}

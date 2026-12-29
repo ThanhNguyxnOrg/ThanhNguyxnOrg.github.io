@@ -67,7 +67,7 @@ export function ScrollProgressBar() {
   return (
     <motion.div
       aria-hidden="true"
-      className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2px] origin-left bg-gradient-to-r from-accent via-accent-soft to-signal will-change-transform"
+      className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2px] origin-left bg-gradient-to-r from-accent via-accent-soft to-signal"
       style={{ scaleX: prefersReduced ? scrollYProgress : smoothProgress }}
     />
   );
@@ -546,7 +546,7 @@ export function ScrollCraftPeakChapter({
                   zIndex: isLead ? 20 : isVisible ? 10 : 0,
                   pointerEvents: isVisible ? 'auto' : 'none',
                 }}
-                className={`surface-hairline group absolute w-full max-w-[540px] overflow-hidden rounded-xl text-left will-change-transform sm:w-[78%] ${
+                className={`surface-hairline group absolute w-full max-w-[540px] overflow-hidden rounded-xl text-left sm:w-[78%] ${
                   isLead
                     ? 'overlay-elevation cad-frame'
                     : 'hidden border border-hairline hover:opacity-90 sm:block'
@@ -653,7 +653,7 @@ function VelocityRow({
     >
       <motion.div
         style={{ x }}
-        className="flex shrink-0 items-center gap-3 pr-3 will-change-transform"
+        className="flex shrink-0 items-center gap-3 pr-3"
       >
         {doubled.map((proj, idx) => (
           <button
@@ -740,7 +740,7 @@ function HighlightWord({
   return (
     <motion.span
       style={prefersReduced ? undefined : { opacity }}
-      className={`inline-block mr-[0.28em] will-change-transform ${
+      className={`inline-block mr-[0.28em] ${
         accent ? 'text-accent' : 'text-ink'
       }`}
     >
@@ -843,7 +843,7 @@ function AssembledLetter({
   return (
     <motion.span
       style={prefersReduced ? undefined : { y, opacity }}
-      className="inline-block will-change-transform"
+      className="inline-block"
     >
       {char}
     </motion.span>
@@ -880,7 +880,7 @@ export function ScrollScrubbedClosingWordmark() {
         </div>
         <motion.div
           style={prefersReduced ? undefined : { scaleX: scrollYProgress }}
-          className="mt-5 h-[2px] w-full max-w-md origin-center rounded-full bg-gradient-to-r from-transparent via-accent to-transparent will-change-transform"
+          className="mt-5 h-[2px] w-full max-w-md origin-center rounded-full bg-gradient-to-r from-transparent via-accent to-transparent"
         />
       </div>
     </div>

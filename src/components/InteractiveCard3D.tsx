@@ -80,12 +80,12 @@ export function InteractiveCard3D({
 
       if (glareRef.current) {
         glareRef.current.style.opacity = p.currentGlare.toFixed(3);
-        glareRef.current.style.background = `radial-gradient(460px circle at ${p.gx}% ${p.gy}%, rgba(252, 211, 77, 0.2), rgba(56, 189, 248, 0.06) 45%, transparent 72%)`;
+        glareRef.current.style.background = `radial-gradient(460px circle at ${p.gx}% ${p.gy}%, color-mix(in oklch, var(--color-accent-soft) 20%, transparent), color-mix(in oklch, var(--color-signal) 6%, transparent) 45%, transparent 72%)`;
       }
 
       if (borderGlowRef.current) {
         borderGlowRef.current.style.opacity = Math.min(1, p.currentGlare * 5.6).toFixed(3);
-        borderGlowRef.current.style.background = `radial-gradient(320px circle at ${p.gx}% ${p.gy}%, rgba(245, 158, 11, 0.58), rgba(56, 189, 248, 0.2) 40%, transparent 72%)`;
+        borderGlowRef.current.style.background = `radial-gradient(320px circle at ${p.gx}% ${p.gy}%, color-mix(in oklch, var(--color-accent) 58%, transparent), color-mix(in oklch, var(--color-signal) 20%, transparent) 40%, transparent 72%)`;
       }
 
       const settled =

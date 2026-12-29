@@ -411,12 +411,12 @@ export default function App() {
 
       {/* Floating Centered Obsidian Pill Navbar (Taste-Skill signature bar) */}
       <header className="pointer-events-none fixed inset-x-0 top-3 z-40 px-3 sm:px-6">
-        <div className="pointer-events-auto mx-auto flex h-13 w-full max-w-[960px] items-center justify-between gap-2 rounded-full border border-white/15 bg-[oklch(15%_0.018_38/0.92)] px-4 text-white shadow-[0_14px_34px_-10px_rgba(20,10,4,0.45)] sm:px-5">
+        <div className="pointer-events-auto mx-auto flex h-13 w-full max-w-[960px] items-center justify-between gap-2 rounded-full border border-hairline-strong bg-canvas-subtle/92 px-4 text-ink shadow-[0_14px_34px_-10px_rgba(6,4,2,0.55)] sm:px-5">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
             onClick={() => navigateToPage('overview')}
-            className="font-display text-sm font-semibold tracking-tight text-white transition-colors hover:text-[oklch(82%_0.15_46)] sm:text-base whitespace-nowrap shrink-0"
+            className="font-display text-sm font-semibold tracking-tight text-ink transition-colors hover:text-accent-soft sm:text-base whitespace-nowrap shrink-0"
           >
             ThanhNguyxnOrg
           </button>
@@ -705,7 +705,7 @@ export default function App() {
                     ? undefined
                     : { y: heroStageY, scale: heroStageScale }
                 }
-                className="min-w-0 lg:col-span-7 will-change-transform"
+                className="min-w-0 lg:col-span-7"
               >
                 <Suspense fallback={<OrbitalViewportFallback />}>
                   <OrbitalScene3D
@@ -1151,6 +1151,16 @@ export default function App() {
               <div className="flex flex-col gap-3">
                 <p className="font-mono text-xs text-accent-soft">Crew &amp; Registry</p>
                 <ul className="flex flex-col gap-2 text-sm text-ink-muted">
+                  <li>
+                    <a
+                      href="https://www.linkedin.com/in/thanhnguyxn/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-ink"
+                    >
+                      LinkedIn
+                    </a>
+                  </li>
                   <li>
                     <a
                       href="https://github.com/RealThanhNguyxn"
