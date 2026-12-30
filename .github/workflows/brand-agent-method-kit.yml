@@ -1,0 +1,27 @@
+name: Brand agent-method-kit
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  brand:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          curl -fsSL https://raw.githubusercontent.com/ThanhNguyxnOrg/agent-method-kit/main/assets/theme.jpg -o public/brand/agent-method-kit.jpg
+          curl -fsSL https://raw.githubusercontent.com/ThanhNguyxnOrg/agent-method-kit/main/assets/logo.png -o public/logos/agent-method-kit.png
+          npm run brand:sync
+          npm run brand:check
+      - run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add public/brand public/logos
+          git commit -m "assets: add agent-method-kit card theme and logo"
+          git push
