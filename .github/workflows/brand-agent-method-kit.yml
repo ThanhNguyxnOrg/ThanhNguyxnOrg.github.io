@@ -1,5 +1,8 @@
 name: Brand agent-method-kit
-on: workflow_dispatch
+on:
+  push:
+    branches: [assets/agent-method-kit-card]
+    paths: [.github/workflows/brand-agent-method-kit.yml]
 permissions:
   contents: write
 jobs:
