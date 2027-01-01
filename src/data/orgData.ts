@@ -821,9 +821,9 @@ export const ORG_PROJECTS: OrgProject[] = [
     image: '/brand/git-account-switcher.webp',
   },
   {
-    name: 'judgeloom-core',
-    slug: 'judgeloom-core',
-    repoUrl: 'https://github.com/ThanhNguyxnOrg/judgeloom-core',
+    name: 'judgeloom',
+    slug: 'judgeloom',
+    repoUrl: 'https://github.com/ThanhNguyxnOrg/judgeloom',
     description:
       'A modern, high-performance competitive programming online judge platform built with Django, Channels, and Celery.',
     blurb: 'High-performance competitive programming judge on Django, Channels and Celery',
@@ -839,7 +839,7 @@ export const ORG_PROJECTS: OrgProject[] = [
     defaultBranch: 'master',
     hasPages: false,
     demoUrl: null,
-    homepage: 'https://github.com/ThanhNguyxnOrg/judgeloom-core',
+    homepage: 'https://github.com/ThanhNguyxnOrg/judgeloom',
     topics: [
       'atcoder',
       'celery',
@@ -864,8 +864,8 @@ export const ORG_PROJECTS: OrgProject[] = [
     ],
     accent: 'primary',
     pattern: 'stack',
-    logo: '/logos/judgeloom-core.webp',
-    image: '/brand/judgeloom-core.webp',
+    logo: '/logos/judgeloom.webp',
+    image: '/brand/judgeloom.webp',
   },
   {
     name: 'lagvex',
