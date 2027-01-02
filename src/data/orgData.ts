@@ -108,6 +108,45 @@ export const ORG_PRINCIPLES: PrincipleItem[] = [
 
 export const ORG_PROJECTS: OrgProject[] = [
   {
+    name: 'GitGotchi',
+    slug: 'gitgotchi',
+    repoUrl: 'https://github.com/ThanhNguyxnOrg/GitGotchi',
+    description:
+      'A zero-config GitHub Action that renders a living 32x32 pixel-art virtual pet SVG for your GitHub Profile README.',
+    blurb:
+      'Your commits, alive — a 32x32 pixel-art virtual pet that lives in your GitHub Profile README.',
+    story:
+      'A zero-config GitHub Action renders a living pixel-art pet as SVG, turning profile README activity into a small gamified companion.',
+    category: 'Developer Tools',
+    language: 'TypeScript',
+    license: 'MIT',
+    stars: 0,
+    forks: 0,
+    openIssues: 3,
+    pushedAt: '2027-01-02T07:11:40Z',
+    createdAt: '2027-01-01T14:42:22Z',
+    defaultBranch: 'main',
+    hasPages: true,
+    demoUrl: 'https://thanhnguyxn.cv/GitGotchi/',
+    homepage: 'https://thanhnguyxn.cv/GitGotchi/',
+    topics: [
+      'github-action',
+      'github-profile',
+      'readme',
+      'virtual-pet',
+      'pixel-art',
+      'svg',
+      'gamification',
+      'typescript',
+      'tamagotchi',
+      'profile-readme',
+    ],
+    accent: 'primary',
+    pattern: 'orbit',
+    logo: '/logos/gitgotchi.webp',
+    image: '/brand/gitgotchi.webp',
+  },
+  {
     name: 'research-paper-writing',
     slug: 'research-paper-writing',
     repoUrl: 'https://github.com/ThanhNguyxnOrg/research-paper-writing',
