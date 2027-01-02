@@ -127,8 +127,8 @@ export const ORG_PROJECTS: OrgProject[] = [
     createdAt: '2027-01-01T14:42:22Z',
     defaultBranch: 'main',
     hasPages: true,
-    demoUrl: 'https://thanhnguyxn.cv/GitGotchi/',
-    homepage: 'https://thanhnguyxn.cv/GitGotchi/',
+    demoUrl: 'https://thanhnguyxnorg.github.io/GitGotchi/',
+    homepage: 'https://thanhnguyxnorg.github.io/GitGotchi/',
     topics: [
       'github-action',
       'github-profile',
