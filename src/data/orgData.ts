@@ -108,6 +108,47 @@ export const ORG_PRINCIPLES: PrincipleItem[] = [
 
 export const ORG_PROJECTS: OrgProject[] = [
   {
+    name: 'CoDraft',
+    slug: 'codraft',
+    repoUrl: 'https://github.com/ThanhNguyxnOrg/CoDraft',
+    description:
+      'Collaborative document editor with Yjs, Tiptap, Hocuspocus WebSockets and PostgreSQL binary update logs, plus a deterministic OT vs CRDT Algorithm Lab.',
+    blurb:
+      'Real-time documents with binary Yjs persistence, offline sync, and a lab that races OT against CRDT.',
+    story:
+      'Edits append compact binary deltas to PostgreSQL and compact into snapshots, while server-enforced room roles, anchored comments, and bring-your-own-key AI sit on top of the same sync core.',
+    category: 'Web Apps',
+    language: 'TypeScript',
+    license: 'MIT',
+    stars: 0,
+    forks: 0,
+    openIssues: 0,
+    pushedAt: '2027-01-02T15:17:18Z',
+    createdAt: '2027-01-02T14:38:44Z',
+    defaultBranch: 'main',
+    hasPages: false,
+    demoUrl: null,
+    homepage: 'https://thanhnguyxnorg.github.io/CoDraft/',
+    topics: [
+      'collaborative-editing',
+      'crdt',
+      'document-editor',
+      'hocuspocus',
+      'nextjs',
+      'operational-transformation',
+      'postgresql',
+      'prosemirror',
+      'tiptap',
+      'typescript',
+      'websockets',
+      'yjs',
+    ],
+    accent: 'primary',
+    pattern: 'orbit',
+    logo: '/logos/codraft.webp',
+    image: '/brand/codraft.webp',
+  },
+  {
     name: 'GitGotchi',
     slug: 'gitgotchi',
     repoUrl: 'https://github.com/ThanhNguyxnOrg/GitGotchi',
